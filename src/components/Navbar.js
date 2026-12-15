@@ -1,312 +1,230 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
+
 import { personalData } from "@/data/personal";
 
 const navSections = [
-  { id: "home", name: "Home", href: "#home" },
   { id: "about", name: "About", href: "#about" },
-  { id: "education", name: "Journey", href: "#education" },
-  { id: "skills", name: "Skills", href: "#skills" },
+  { id: "education", name: "Education", href: "#education" },
   { id: "projects", name: "Projects", href: "#projects" },
+  { id: "skills", name: "Skills", href: "#skills" },
   { id: "research", name: "Research", href: "#research" },
-  { id: "achievements", name: "Achievements", href: "#achievements" },
   { id: "contact", name: "Contact", href: "#contact" },
 ];
+
+const readTheme = () => document.documentElement.hasAttribute("data-night");
+const defaultTheme = () => false;
+
+function subscribeTheme(notify) {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-night"] });
+  function restore() {
+    try {
+      document.documentElement.toggleAttribute("data-night", localStorage.getItem("portfolio-theme") === "night");
+    } catch {
+      // Preserve the in-memory choice when storage is blocked.
+    }
+  }
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("storage", restore);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("pageshow", restore);
+    window.removeEventListener("storage", restore);
+  };
+}
+
+function ThemeToggle() {
+  const night = useSyncExternalStore(subscribeTheme, readTheme, defaultTheme);
+
+  function toggle() {
+    const next = document.documentElement.toggleAttribute("data-night");
+    try {
+      localStorage.setItem("portfolio-theme", next ? "night" : "day");
+    } catch {
+      // The toggle still works for this page when storage is restricted.
+    }
+  }
+
+  return (
+    <button type="button" className="theme-toggle" aria-label="Night mode"
+      aria-pressed={night} title={night ? "Switch to day mode" : "Switch to night mode"}
+      onClick={toggle}>
+      <Moon size={19} aria-hidden="true" />
+      <Sun size={20} aria-hidden="true" />
+    </button>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  // Background blur opacity on scroll
+  const menuButton = useRef(null);
+  const header = useRef(null);
+  const progress = useRef(null);
+  const backToTop = useRef(null);
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const sections = navSections.map(item => document.getElementById(item.id)).filter(Boolean);
+    let lastSection, offsets, bottom, projectsTop, footerTop;
+    const footer = document.querySelector("body > footer");
+    const bar = header.current;
+    let pivot = window.scrollY;
+    bar.removeAttribute("data-away");
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Section observer using native IntersectionObserver (no expensive scroll listeners)
-  useEffect(() => {
-    if (pathname !== "/") return;
-
-    const sectionIds = navSections.map((s) => s.id);
-
-    const observerCallback = (entries) => {
-      const visibleEntries = entries.filter((e) => e.isIntersecting);
-      if (visibleEntries.length > 0) {
-        const best = visibleEntries.reduce((prev, current) =>
-          prev.boundingClientRect.top > current.boundingClientRect.top ? prev : current
-        );
-        setActiveSection(best.target.id);
-      }
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      rootMargin: "-20% 0px -65% 0px",
-      threshold: [0, 0.2, 0.5],
-    });
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-      }
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [pathname]);
-
-  // Smooth navigation handler supporting Lenis inertial scrolling & native anchor fallback
-  const handleNavClick = useCallback(
-    (e, sectionId) => {
-      if (pathname === "/") {
-        e.preventDefault();
-        const element = document.getElementById(sectionId);
-        if (element) {
-          if (typeof window !== "undefined" && window.__lenis) {
-            window.__lenis.scrollTo(element, { offset: -80, duration: 1.0 });
-          } else {
-            element.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-          }
-          window.history.pushState(null, "", `#${sectionId}`);
-          setActiveSection(sectionId);
+    function trackDirection() {
+      // Clamp elastic overscroll and ignore small reversals on touchpads.
+      const y = Math.max(0, Math.min(window.scrollY, bottom + 2));
+      const away = bar.hasAttribute("data-away");
+      if (mobileMenuOpen || y <= 64) {
+        pivot = y;
+        if (away) bar.removeAttribute("data-away");
+      } else if (away) {
+        pivot = Math.max(pivot, y);
+        if (pivot - y >= 90) {
+          bar.removeAttribute("data-away");
+          pivot = y;
+        }
+      } else {
+        pivot = Math.min(pivot, y);
+        if (y - pivot >= 32) {
+          bar.setAttribute("data-away", "");
+          pivot = y;
         }
       }
-      setMobileMenuOpen(false);
-    },
-    [pathname]
-  );
+      updateSection();
+    }
+    function updateSection() {
+      if (pathname !== "/") return;
+      const y = window.scrollY;
+      const fraction = Math.max(0, Math.min(1, y / Math.max(1, bottom + 2)));
+      progress.current.style.transform = `scaleX(${fraction})`;
+      // Hand off to the existing footer control once it enters view.
+      const showTop = !mobileMenuOpen && y >= projectsTop && y < footerTop;
+      if (backToTop.current.hidden === showTop) backToTop.current.hidden = !showTop;
+      let current;
+      for (let i = 0; i < offsets.length; i++) {
+        if (offsets[i] > y + Math.max(100, window.innerHeight * .35)) break;
+        current = sections[i];
+      }
+      const atEnd = window.scrollY >= bottom;
+      const next = atEnd ? "contact" : current?.id || "home";
+      if (next !== lastSection) {
+        lastSection = next;
+        setActiveSection(next);
+      }
+    }
+    function measure() {
+      offsets = sections.map(section => section.getBoundingClientRect().top + window.scrollY);
+      bottom = document.documentElement.scrollHeight - window.innerHeight - 2;
+      const projects = sections.findIndex(section => section.id === "projects");
+      projectsTop = projects < 0 ? Infinity : offsets[projects] - 66;
+      footerTop = footer ? footer.getBoundingClientRect().top + window.scrollY - window.innerHeight : Infinity;
+      updateSection();
+    }
+    const sizes = new ResizeObserver(measure);
+    sections.forEach(section => sizes.observe(section));
+    sizes.observe(document.body);
+    measure();
+    window.addEventListener("scroll", trackDirection, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("scroll", trackDirection);
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname, mobileMenuOpen]);
+
+  function handleNavClick() {
+    setMobileMenuOpen(false);
+  }
 
   // Close mobile drawer on escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && mobileMenuOpen) {
         setMobileMenuOpen(false);
+        menuButton.current?.focus();
       }
     };
+    if (!mobileMenuOpen) return;
+    const close = event => {
+      if (!menuButton.current?.closest("header")?.contains(event.target)) setMobileMenuOpen(false);
+    };
+    const desktop = matchMedia("(min-width: 960px)");
+    const reset = () => setMobileMenuOpen(false);
+    desktop.addEventListener("change", reset);
+    window.addEventListener("hashchange", reset);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      desktop.removeEventListener("change", reset);
+      window.removeEventListener("hashchange", reset);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
+    };
   }, [mobileMenuOpen]);
 
+  function sectionLinks() {
+    return navSections.map(({ id, name, href }) => {
+      const current = pathname === "/"
+        ? activeSection === id
+        : pathname.startsWith("/projects/") && id === "projects";
+      return (
+        <a key={id} className="nav-section-link"
+          href={pathname === "/" ? href : `/${href}`}
+          onClick={handleNavClick}
+          aria-current={current ? "location" : undefined}>
+          {name}
+        </a>
+      );
+    });
+  }
+
   return (
-    <header
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        backgroundColor: scrolled ? "rgba(11, 15, 23, 0.94)" : "rgba(11, 15, 23, 0.82)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        borderBottom: "1px solid var(--border)",
-        transition: "background-color var(--transition-fast), border-color var(--transition-fast)",
-      }}
-    >
-      <div
-        className="container"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          height: "64px",
-        }}
-      >
-        {/* Brand Logo & Name */}
-        <Link
-          href="/#home"
-          onClick={(e) => handleNavClick(e, "home")}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "var(--space-3)",
-            textDecoration: "none",
-            color: "var(--text-primary)",
-            fontWeight: 700,
-            fontSize: "var(--text-lg)",
-            letterSpacing: "-0.01em",
-          }}
-          aria-label="Dhanush - Home"
-        >
-          <span
-            style={{
-              position: "relative",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "36px",
-              height: "36px",
-              borderRadius: "var(--radius-md)",
-              backgroundColor: "rgba(15, 20, 32, 0.85)",
-              border: "1px solid var(--border)",
-              overflow: "hidden",
-              boxShadow: "0 2px 10px rgba(0, 0, 0, 0.4)",
-              flexShrink: 0,
-            }}
-          >
-            <Image
-              src={personalData.logoImage || "/images/logo-mark.png"}
-              alt="Dhanush Logo"
-              width={30}
-              height={30}
-              priority
-              style={{ objectFit: "contain" }}
-            />
-          </span>
+    <>
+    <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}>
+      <div className="container">
+        <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}
+          onClick={handleNavClick} aria-label="Dhanush - Home">
+          <Image src={personalData.logoImage || "/images/logo-mark.png"}
+            alt="" width={30} height={30} priority />
           <span>{personalData.name}</span>
-        </Link>
-
-        {/* Desktop Navigation Links with Framer Motion Gliding Active Pill */}
-        <nav
-          className="desktop-nav"
-          style={{
-            display: "none",
-            alignItems: "center",
-            gap: "2px",
-          }}
-          aria-label="Main Navigation"
-        >
-          {navSections.map((item) => {
-            const isActive = pathname === "/" ? activeSection === item.id : pathname.startsWith("/projects/") && item.id === "projects";
-            const targetHref = pathname === "/" ? item.href : `/${item.href}`;
-
-            return (
-              <a
-                key={item.id}
-                href={targetHref}
-                onClick={(e) => handleNavClick(e, item.id)}
-                className="btn btn-ghost btn-sm nav-section-link"
-                style={{
-                  position: "relative",
-                  fontSize: "13px",
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? "var(--accent)" : "var(--text-secondary)",
-                  borderRadius: "var(--radius-md)",
-                  padding: "0.35rem 0.65rem",
-                  transition: "color var(--transition-fast)",
-                }}
-                aria-current={isActive ? "true" : undefined}
-              >
-                {/* Smooth Gliding Active Background Pill */}
-                {isActive && (
-                  <motion.span
-                    layoutId="activeSectionPill"
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      borderRadius: "var(--radius-md)",
-                      backgroundColor: "rgba(56, 189, 248, 0.12)",
-                      border: "1px solid rgba(56, 189, 248, 0.3)",
-                      boxShadow: "0 0 12px rgba(56, 189, 248, 0.12)",
-                      zIndex: 0,
-                    }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 30,
-                    }}
-                    aria-hidden="true"
-                  />
-                )}
-                <span style={{ position: "relative", zIndex: 1 }}>{item.name}</span>
-              </a>
-            );
-          })}
+        </a>
+        <nav className="desktop-nav" aria-label="Main Navigation">
+          {sectionLinks()}
         </nav>
-
-        {/* Mobile Hamburger Toggle */}
-        <div
-          className="mobile-nav-toggle-group"
-          style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}
-        >
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon mobile-menu-btn"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            style={{
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
-              backgroundColor: "rgba(15, 20, 32, 0.6)",
-            }}
-          >
-            {mobileMenuOpen ? (
-              <X size={18} aria-hidden="true" />
-            ) : (
-              <Menu size={18} aria-hidden="true" />
-            )}
-          </button>
-        </div>
+        <ThemeToggle />
+        <button type="button" ref={menuButton} className="mobile-menu-btn"
+          onClick={() => setMobileMenuOpen(open => !open)}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-links">
+          {mobileMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
       </div>
-
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div
-          className="mobile-drawer-menu"
-          style={{
-            borderTop: "1px solid var(--border)",
-            backgroundColor: "rgba(11, 15, 23, 0.98)",
-            backdropFilter: "blur(20px)",
-            WebkitBackdropFilter: "blur(20px)",
-            padding: "var(--space-4) var(--space-6)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-1)",
-          }}
-        >
-          {navSections.map((item) => {
-            const isActive = pathname === "/" ? activeSection === item.id : pathname.startsWith("/projects/") && item.id === "projects";
-            const targetHref = pathname === "/" ? item.href : `/${item.href}`;
-
-            return (
-              <a
-                key={item.id}
-                href={targetHref}
-                onClick={(e) => handleNavClick(e, item.id)}
-                className="btn btn-ghost"
-                style={{
-                  position: "relative",
-                  justifyContent: "flex-start",
-                  fontSize: "var(--text-sm)",
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? "var(--accent)" : "var(--text-primary)",
-                  backgroundColor: isActive ? "rgba(56, 189, 248, 0.1)" : "transparent",
-                  borderLeft: isActive ? "3px solid var(--accent)" : "3px solid transparent",
-                  padding: "0.6rem 0.85rem",
-                  borderRadius: "var(--radius-sm)",
-                  width: "100%",
-                  textAlign: "left",
-                }}
-                aria-current={isActive ? "true" : undefined}
-              >
-                <span>{item.name}</span>
-              </a>
-            );
-          })}
-        </div>
-      )}
-
-      <style jsx>{`
-        @media (min-width: 960px) {
-          .desktop-nav {
-            display: flex !important;
-          }
-          .mobile-menu-btn {
-            display: none !important;
-          }
-        }
-      `}</style>
+      <nav id="mobile-links" aria-label="Mobile" className="mobile-drawer-menu"
+        inert={mobileMenuOpen ? undefined : ""}>
+        {sectionLinks()}
+      </nav>
     </header>
+    {pathname === "/" && (
+      <>
+        <span ref={progress} className="reading-progress" aria-hidden="true" />
+        <a ref={backToTop} href="#home" hidden className="back-to-top"
+          aria-label="Back to top" title="Back to top">
+          <ArrowUp size={20} aria-hidden="true" />
+        </a>
+      </>
+    )}
+    </>
   );
 }

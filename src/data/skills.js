@@ -1,6 +1,7 @@
 export const skillCategories = [
   {
     "name": "Implemented in projects",
+    "projects": ["skillgraph", "ecogene-watch"],
     "description": "Next.js and React in SkillGraph, Supabase in EcoGene Watch, and Git for version control.",
     "skills": [
       {
@@ -26,7 +27,8 @@ export const skillCategories = [
     ]
   },
   {
-    "name": "Currently learning",
+    "name": "Coursework and practice",
+    "projects": [],
     "description": "Programming, data structures and algorithms through coursework and practice problems.",
     "skills": [
       {
@@ -51,8 +53,9 @@ export const skillCategories = [
     ]
   },
   {
-    "name": "Experimentally explored",
-    "description": "Routing requests in Mithya AI and modelling bus movement in ROUTELESS.",
+    "name": "Experiments",
+    "projects": ["mithya-ai"],
+    "description": "Routing requests in Mithya AI.",
     "skills": [
       {
         "name": "AI model routing",

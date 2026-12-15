@@ -1,20 +1,19 @@
-import Link from "next/link";
+import { projectsData } from "@/data/projects";
 
-const examples = [
-  [["SkillGraph", "skillgraph"], ["EcoGene Watch", "ecogene-watch"]],
-  [],
-  [["Mithya AI", "mithya-ai"], ["ROUTELESS", "routeless"]],
-];
-
-export default function SkillCard({category, index}) {
+export default function SkillCard({ category }) {
+  const examples = projectsData.filter(project => category.projects.includes(project.slug));
   return (
     <article className="study">
       <h3>{category.name}</h3>
       <p>{category.description}</p>
       <ul>{category.skills.map(({name})=><li key={name}>{name}</li>)}</ul>
-      <div>{examples[index]?.map(([name,slug])=>(
-        <Link key={slug} href={`/projects/${slug}`}>{name} →</Link>
-      ))}</div>
+      {examples.length > 0 && (
+        <div>
+          {examples.map(project => (
+            <a key={project.slug} href={`/projects/${project.slug}`}>{project.shortTitle} →</a>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

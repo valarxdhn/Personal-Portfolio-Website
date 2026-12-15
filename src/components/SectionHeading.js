@@ -1,17 +1,7 @@
-export default function SectionHeading({
-  eyebrow,
-  title,
-  subtitle,
-  align = "center",
-  className = "",
-}) {
-  const alignClass = align === "left" ? "text-left" : "";
-
+export default function SectionHeading({ title }) {
   return (
-    <div className={`section-heading ${alignClass} ${className}`.trim()}>
-      {eyebrow && <span className="section-eyebrow">{eyebrow}</span>}
-      {title && <h2 className="section-title">{title}</h2>}
-      {subtitle && <p className="section-subtitle">{subtitle}</p>}
+    <div className="section-heading">
+      <h2 className="section-title">{title}</h2>
     </div>
   );
 }

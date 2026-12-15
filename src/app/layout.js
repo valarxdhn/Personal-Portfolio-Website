@@ -2,8 +2,6 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import ScrollProgress from "@/components/ScrollProgress";
 
 export const metadata = {
   metadataBase: new URL("https://personal-portfolio-website-self-ten.vercel.app"),
@@ -15,7 +13,7 @@ export const metadata = {
     "Computer Science Engineering",
     "Sahyadri College",
     "Aspiring Software Developer",
-    "EcoGene Watch", "SkillGraph", "Mithya AI", "ROUTELESS", "Sustainable Bharat",
+    "EcoGene Watch", "SkillGraph", "Mithya AI", "Sustainable Bharat",
     "Dynamic Train ETA",
     "VoltCharge",
     "CampusLoop",
@@ -46,25 +44,20 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html:
+          "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}"
+        }} />
+      </head>
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>
+        <a href="#content" className="skip">Skip to content</a>
 
-        {/* Lenis Smooth Inertial Scrolling Provider */}
-        <SmoothScrollProvider>
-          {/* Top Fixed Cyan Scroll Progress Indicator */}
-          <ScrollProgress />
-
-          <a href="#content" className="skip">Skip to content</a>
-
-          {/* High-priority Interactive Foreground Layer */}
-          <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", flex: 1 }}>
-            <Navbar />
-            <main id="content" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              {children}
-            </main>
-            <Footer />
-          </div>
-        </SmoothScrollProvider>
+        <Navbar />
+        <main id="content" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

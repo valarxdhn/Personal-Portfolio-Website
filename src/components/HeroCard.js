@@ -30,12 +30,12 @@ export default function HeroCard() {
     let visible = false, frame, last = 0, x = 0, y = 0, dx = 0, dy = 0;
     function draw(time) {
       frame = requestAnimationFrame(draw);
-      if (time-last < 40) return;
+      if (time-last < 50) return;
       last = time;
       x += (dx-x)*.1;
       y += (dy-y)*.1;
-      const spin = .3 + .18*Math.sin(time/5100) + x*.28;
-      const pitch = .62 + .09*Math.sin(time/3300) + y*.24;
+      const spin = .3 + .11*Math.sin(time/7200) + x*.28;
+      const pitch = .62 + .06*Math.sin(time/5300) + y*.24;
       loops.forEach((el,i) => el.setAttribute("transform",ring(i,spin,pitch)));
     }
     function sync() {
@@ -65,13 +65,16 @@ export default function HeroCard() {
   },[]);
   return <figure className="knot">
     <svg ref={scene} viewBox="0 0 440 440" aria-hidden="true" fill="none">
-      <circle cx="220" cy="220" r="205" stroke="#92cfff38" strokeDasharray="1 6"/>
-      <path d="M5 220h45m340 0h45M220 5v45m0 340v45" stroke="#8cd8ff60"/>
+      <circle cx="220" cy="220" r="205" stroke="var(--guide)" strokeDasharray="1 6"/>
+      <path d="M5 220h45m340 0h45M220 5v45m0 340v45" stroke="var(--guide)"/>
+      <g fill="var(--copper)">
+        <circle cx="220" cy="15" r="3"/><circle cx="425" cy="220" r="2.5"/>
+      </g>
       {Array.from({length:144},(_,i)=>
         <ellipse key={i} rx="11" ry="28" transform={ring(i,.3,.62)}
-          stroke={["#83eeff","#72baff","#948cff"][Math.floor(i/48)]}
-          strokeWidth={i%12===0?2:1} opacity={i%12===0?1:.65}/>)}
+          stroke={i >= 54 && i < 78 ? "var(--copper)" : i < 105 ? "var(--accent)" : "var(--aqua-light)"}
+          strokeWidth={i%12===0?1.65:1} opacity={i % 12 === 0 ? 0.95 : 0.64}/>)}
     </svg>
-    <figcaption>Trefoil knot · 144 cross sections</figcaption>
+    <figcaption><span>Fig. 01</span> Trefoil knot · 144 cross sections</figcaption>
   </figure>;
 }

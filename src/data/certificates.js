@@ -1,11 +1,3 @@
-export const certificateCategories = [
-  "All",
-  "Technical Certifications",
-  "Programming & Development",
-  "Research & Academic Events",
-  "Hackathons & Competitions",
-];
-
 export const certificatesData = [
   {
     id: "infosys-java-fundamentals",
@@ -14,7 +6,7 @@ export const certificatesData = [
     category: "Technical Certifications",
     issueDate: "November 15, 2026",
     completionDate: "November 12, 2026",
-    credentialId: "4SF25CS060",
+    credentialId: null,
     verificationUrl: "https://verify.onwingspan.com",
     description:
       "Enterprise digital training curriculum covering core Java syntax, control structures, object-oriented programming principles, and computational problem solving.",
@@ -29,13 +21,13 @@ export const certificatesData = [
     title: "AI-Powered Rural Student Dropout Early Warning System",
     issuer: "Srinivas Institute of Technology (ICRICS 2026)",
     category: "Research & Academic Events",
-    issueDate: "May 12, 2026",
+    issueDate: "May 11–12, 2026",
     completionDate: "May 11–12, 2026",
     credentialId: null,
-    verificationUrl: "https://ijirt.org/article?manuscript=206803",
+    verificationUrl: null,
     description:
-      "Presented and defended peer-reviewed research paper titled 'AI-Powered Rural Student Dropout Early Warning System with Explainable Predictions, SMS Alerts, and Government Scheme Recommendations' at the Two Days International Conference on Recent Innovation in Computer Science (ICRICS 2026).",
-    skills: ["Applied AI / ML", "Predictive Analytics", "Technical Defense", "Academic Research"],
+      "Presented a paper titled 'AI-Powered Rural Student Dropout Early Warning System with Explainable Predictions, SMS Alerts, and Government Scheme Recommendations' at the Two Days International Conference on Recent Innovation in Computer Science (ICRICS 2026).",
+    skills: ["Applied AI / ML", "Predictive Analytics", "Presentation", "Academic Research"],
     fileUrl: "/certificates/academic/icrics-2026-research-paper-presentation.pdf",
     previewUrl: "/certificates/previews/icrics-2026-research-paper-presentation.webp",
     type: "Research Presentation",

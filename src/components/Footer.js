@@ -7,7 +7,7 @@ import { socialLinks } from "@/data/social";
 
 export default function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
 
   const githubLink = socialLinks.find((l) => l.name === "GitHub")?.url || "https://github.com/valarxdhn";
@@ -18,9 +18,7 @@ export default function Footer() {
     <footer
       style={{
         borderTop: "1px solid var(--border)",
-        backgroundColor: "rgba(11, 15, 23, 0.78)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
+        backgroundColor: "var(--bg-primary)",
         marginTop: "auto",
         paddingTop: "var(--space-10)",
         paddingBottom: "var(--space-10)",
@@ -49,7 +47,7 @@ export default function Footer() {
                   width: "28px",
                   height: "28px",
                   borderRadius: "var(--radius-sm)",
-                  backgroundColor: "rgba(12, 16, 26, 0.75)",
+                  backgroundColor: "var(--bg-secondary)",
                   border: "1px solid var(--border)",
                   overflow: "hidden",
                   flexShrink: 0,
@@ -159,7 +157,6 @@ export default function Footer() {
           }}
         >
           <span>© {new Date().getFullYear()} {personalData.name}. All rights reserved.</span>
-          <span>Built with Next.js & React</span>
         </div>
       </div>
     </footer>

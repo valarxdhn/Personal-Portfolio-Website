@@ -1,20 +1,27 @@
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export default function ProjectCard({ project }) {
   const { title, slug, status, description, technologies, githubUrl, demoUrl } = project;
   return (
-    <article className="work-card">
-      <span>{status}</span>
-      <h3><Link href={`/projects/${slug}`}>{title}</Link></h3>
+    <div className="work-copy">
+      <h3>{demoUrl ? <a href={`/projects/${slug}`}>{title}</a> : title}</h3>
+      {status && <span className="project-status">{status}</span>}
       <p>{description}</p>
-      {project.flow && <p className="work-insight">{project.challenge}</p>}
       <small><strong>Contribution</strong> · {project.contribution}<br />{technologies.join(" · ")}</small>
-      <footer>
-        <Link href={`/projects/${slug}`} aria-label={`Read about ${title}`}>Case study →</Link>
-        {githubUrl && <a href={githubUrl} aria-label={`${title} on GitHub`}>GitHub ↗</a>}
-        {demoUrl && <a href={demoUrl} aria-label={`Open ${title}`}>Project link <ArrowUpRight size={14} aria-hidden="true" /></a>}
-      </footer>
-    </article>
+      {(demoUrl || githubUrl) && (
+        <footer>
+          {demoUrl && (
+            <a href={demoUrl} aria-label={`View project: ${title} live demo`}>
+              View project <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
+          {githubUrl && (
+            <a href={githubUrl} aria-label={`GitHub repository for ${title}`}>
+              GitHub <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
+        </footer>
+      )}
+    </div>
   );
 }

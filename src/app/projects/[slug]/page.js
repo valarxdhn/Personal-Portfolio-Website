@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -40,12 +41,14 @@ export default function ProjectDetailPage({ params }) {
         {/* Breadcrumb */}
         <div style={{ marginBottom: "var(--space-6)" }}>
           <Link
+            prefetch={false}
             href="/#projects"
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: "6px",
-              fontSize: "var(--text-xs)",
+              minHeight: "44px",
+              fontSize: "var(--text-sm)",
               color: "var(--text-muted)",
               fontWeight: 500,
             }}
@@ -57,10 +60,6 @@ export default function ProjectDetailPage({ params }) {
 
         {/* Project Header */}
         <div style={{ marginBottom: "var(--space-8)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
-            <span className="badge badge-accent">{project.status || "In Development"}</span>
-          </div>
-
           <h1
             style={{
               fontSize: "clamp(1.85rem, 3.5vw, 2.5rem)",
@@ -71,7 +70,7 @@ export default function ProjectDetailPage({ params }) {
           >
             {project.title}
           </h1>
-
+          {project.status && <p className="project-status">{project.status}</p>}
 
         </div>
 
@@ -93,38 +92,31 @@ export default function ProjectDetailPage({ params }) {
             {project.githubUrl && (
               <Button href={project.githubUrl} isExternal variant="primary" size="sm">
                 <Github size={14} aria-hidden="true" />
-                <span>Source Code Repository</span>
+                <span>GitHub</span>
               </Button>
             )}
 
             {project.demoUrl && (
               <Button href={project.demoUrl} isExternal variant="secondary" size="sm">
                 <ExternalLink size={14} aria-hidden="true" />
-                <span>Open project</span>
+                <span>Live demo</span>
               </Button>
             )}
           </div>
         )}
 
+        {project.preview && <Image className="case-preview" src={`/images/${project.slug}.jpg`} alt={project.preview} width={1200} height={750} sizes="(max-width: 860px) 94vw, 820px" />}
         <p className="case-lead">{project.description}</p>
         {project.flow && <section className="project-note">
           <h2>How it works</h2>
           <ol className="flow">{project.flow.map(step => <li key={step}>{step}</li>)}</ol>
           <p>{project.implementation}</p>
         </section>}
-        {[
-          ["Design question", project.challenge],
-          ["Contribution", project.contribution],
-          ["Project implementation", !project.flow && project.implementation],
-          ["Learning takeaway", project.lesson],
-          ["Limitations and open questions", project.limit],
-          ["Possible next step", project.next],
-        ].filter(([,body]) => body).map(([heading, body]) => (
-          <section className="project-note" key={heading}>
-            <h2>{heading}</h2>
-            <p>{body}</p>
-          </section>
-        ))}
+        <section className="project-note">
+          <h2>My contribution</h2>
+          <p>{project.contribution}</p>
+          {project.limit && <p><strong>Scope</strong> · {project.limit}</p>}
+        </section>
 
         {/* Confirmed Technologies */}
         <section
@@ -139,7 +131,7 @@ export default function ProjectDetailPage({ params }) {
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
             <Code2 size={16} color="var(--accent)" aria-hidden="true" />
             <h2 style={{ fontSize: "var(--text-sm)", fontWeight: 700, margin: 0 }}>
-              Project technologies
+              Technologies
             </h2>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
@@ -151,13 +143,6 @@ export default function ProjectDetailPage({ params }) {
           </div>
         </section>
 
-        {/* Back Link */}
-        <div>
-          <Button href="/projects" variant="secondary" size="sm">
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>Return to All Projects</span>
-          </Button>
-        </div>
       </div>
     </div>
   );

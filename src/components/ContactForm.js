@@ -1,20 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { Send, CheckCircle2, AlertCircle, Loader2, Mail, Copy, Check, ExternalLink } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Send, Mail, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import Button from "./Button";
 import { personalData } from "@/data/personal";
 
-/**
- * ContactForm Component
- *
- * Provides a genuine, verifiable contact interface:
- * 1. If backend email provider is configured: Renders the validated interactive form that dispatches
- *    real emails via Resend.
- * 2. If backend email provider is NOT configured: Replaces the form with a clean, high-utility
- *    direct contact panel with copy-to-clipboard and working mailto triggers. Zero fake confirmations.
- */
-export default function ContactForm({ isConfigured = false }) {
+export default function ContactForm() {
+  const [mode, setMode] = useState("checking");
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    fetch("/api/contact", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => active && setMode(data?.mode === "local" ? "local" : data?.configured ? "email" : "draft"))
+      .catch(() => active && setMode("draft"))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -24,20 +31,32 @@ export default function ContactForm({ isConfigured = false }) {
   });
 
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | loading | success | error
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState("idle");
+  useEffect(() => {
+    function prepareRequest() {
+      if (window.location.hash !== "#resume-request") return;
+      setFormData(current => {
+        if (current.subject.trim() || current.message.trim()) return current;
+        return {
+          ...current,
+          subject: "Resume request",
+          message: "Hi Dhanush, could you please send me a copy of your resume?",
+        };
+      });
+      setErrors(({ name, email }) => ({ name, email }));
+      setStatus(current => current === "loading" ? current : "idle");
+    }
+    prepareRequest();
+    window.addEventListener("hashchange", prepareRequest);
+    return () => window.removeEventListener("hashchange", prepareRequest);
+  }, []);
 
   const contactEmail = personalData.email || "dhanushmk95@gmail.com";
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(contactEmail);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
-    } catch {
-      // Fallback if clipboard API is blocked
-      setCopied(false);
-    }
+  const draftUrl = () => {
+    const { name, email, subject, message } = formData;
+    const body = encodeURIComponent(message + "\n\n" + name + " · " + email);
+    return "mailto:" + contactEmail + "?subject=" + encodeURIComponent(subject) + "&body=" + body;
   };
 
   const validate = () => {
@@ -64,11 +83,14 @@ export default function ContactForm({ isConfigured = false }) {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const first = Object.keys(newErrors)[0];
+    if (first) document.getElementById("contact-" + first)?.focus();
+    return !first;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (status !== "idle") setStatus("idle");
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
@@ -78,10 +100,16 @@ export default function ContactForm({ isConfigured = false }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!validate() || status === "loading") {
+    if (status === "loading" || formData.botcheck || !validate()) {
       return;
     }
 
+    if (mode === "checking") return;
+    if (mode === "draft") {
+      setStatus("draft");
+      window.location.href = draftUrl();
+      return;
+    }
     setStatus("loading");
 
     try {
@@ -89,189 +117,24 @@ export default function ContactForm({ isConfigured = false }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
+        signal: AbortSignal.timeout(15000),
       });
 
       const data = await response.json().catch(() => null);
 
       if (response.ok && data?.success) {
-        setStatus("success");
+        setStatus(data.mode === "local" ? "saved" : "success");
         setFormData({ name: "", email: "", subject: "", message: "", botcheck: "" });
       } else {
-        setStatus("error");
+        setStatus(response.status === 429 ? "limited" : "error");
       }
     } catch {
       setStatus("error");
     }
   };
 
-  // =========================================================================
-  // STATE A: Email Integration NOT Configured (Clean Direct Contact Panel)
-  // =========================================================================
-  if (!isConfigured) {
-    return (
-      <div
-        className="card"
-        style={{
-          padding: "var(--space-8)",
-          background: "var(--bg-secondary)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-lg)",
-        }}
-      >
-        <div style={{ marginBottom: "var(--space-6)" }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginBottom: "var(--space-2)" }}>
-            <span
-              style={{
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                backgroundColor: "var(--status-success)",
-                boxShadow: "0 0 8px var(--status-success)",
-              }}
-              aria-hidden="true"
-            />
-            <span
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "11px",
-                color: "var(--accent)",
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                fontWeight: 600,
-              }}
-            >
-              Direct Transmission Channel
-            </span>
-          </div>
-          <h3 style={{ fontSize: "var(--text-xl)", fontWeight: 700, marginBottom: "var(--space-2)", color: "var(--text-primary)" }}>
-            Direct Contact Panel
-          </h3>
-          <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.6, margin: 0 }}>
-            To ensure immediate and reliable message delivery without intermediary relays, reach out directly via your preferred email application.
-          </p>
-        </div>
-
-        {/* Email Address Display Box */}
-        <div
-          style={{
-            padding: "var(--space-4) var(--space-5)",
-            backgroundColor: "var(--bg-tertiary)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-md)",
-            marginBottom: "var(--space-6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "var(--space-3)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-            <div
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "var(--radius-sm)",
-                backgroundColor: "var(--accent-subtle)",
-                border: "1px solid var(--accent-border)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "var(--accent)",
-              }}
-            >
-              <Mail size={18} aria-hidden="true" />
-            </div>
-            <div>
-              <span style={{ display: "block", fontSize: "10px", fontFamily: "var(--font-mono)", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                Primary Inbox
-              </span>
-              <a
-                href={`mailto:${contactEmail}`}
-                style={{
-                  fontSize: "var(--text-base)",
-                  fontWeight: 600,
-                  color: "var(--text-primary)",
-                  textDecoration: "none",
-                }}
-              >
-                {contactEmail}
-              </a>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyEmail}
-            className="btn btn-secondary btn-sm"
-            style={{ gap: "6px" }}
-            aria-label="Copy email address"
-          >
-            {copied ? (
-              <>
-                <Check size={14} color="var(--status-success)" aria-hidden="true" />
-                <span style={{ color: "var(--status-success)" }}>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy size={14} aria-hidden="true" />
-                <span>Copy Address</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Primary Action Button */}
-        <div style={{ marginBottom: "var(--space-6)" }}>
-          <Button
-            href={`mailto:${contactEmail}?subject=Portfolio%20Inquiry%20-%20Dhanush`}
-            variant="primary"
-            size="lg"
-            style={{ width: "100%", justifyContent: "center", gap: "var(--space-2)" }}
-          >
-            <Send size={16} aria-hidden="true" />
-            <span>Open in Email Client</span>
-          </Button>
-        </div>
-
-        {/* Inquiry Quick-Links */}
-        <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "var(--space-4)" }}>
-          <span style={{ display: "block", fontSize: "11px", fontFamily: "var(--font-mono)", color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>
-            QUICK SUBJECT PRESETS:
-          </span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-            <a
-              href={`mailto:${contactEmail}?subject=Software%20Engineering%20Internship%20Inquiry%20-%20Dhanush`}
-              className="aural-spec-chip"
-              style={{ textDecoration: "none", color: "var(--text-secondary)", transition: "color var(--transition-fast)" }}
-            >
-              <span>+ Internship Inquiry</span>
-            </a>
-            <a
-              href={`mailto:${contactEmail}?subject=Engineering%20Collaboration%20-%20Dhanush`}
-              className="aural-spec-chip"
-              style={{ textDecoration: "none", color: "var(--text-secondary)", transition: "color var(--transition-fast)" }}
-            >
-              <span>+ Engineering Collaboration</span>
-            </a>
-            <a
-              href={`mailto:${contactEmail}?subject=Research%20Discussion%20-%20Dhanush`}
-              className="aural-spec-chip"
-              style={{ textDecoration: "none", color: "var(--text-secondary)", transition: "color var(--transition-fast)" }}
-            >
-              <span>+ Research Discussion</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================================
-  // STATE B: Email Integration IS Configured (Genuine Validated Resend Form)
-  // =========================================================================
   return (
-    <form
+    <form id="resume-request"
       onSubmit={handleSubmit}
       noValidate
       className="card"
@@ -282,15 +145,6 @@ export default function ContactForm({ isConfigured = false }) {
         borderRadius: "var(--radius-lg)",
       }}
     >
-      <div style={{ marginBottom: "var(--space-6)" }}>
-        <h3 style={{ fontSize: "var(--text-xl)", fontWeight: 700, marginBottom: "var(--space-2)" }}>
-          Send a Message
-        </h3>
-        <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", margin: 0 }}>
-          Reach out regarding software internships, project inquiries, or technical collaborations.
-        </p>
-      </div>
-
       {/* Honeypot field (hidden from real users) */}
       <input
         type="text"
@@ -302,76 +156,6 @@ export default function ContactForm({ isConfigured = false }) {
         style={{ display: "none" }}
         aria-hidden="true"
       />
-
-      {/* Success Notification */}
-      {status === "success" && (
-        <div
-          role="status"
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "var(--space-3)",
-            padding: "var(--space-4)",
-            borderRadius: "var(--radius-md)",
-            backgroundColor: "var(--status-success-bg)",
-            border: "1px solid rgba(16, 185, 129, 0.3)",
-            marginBottom: "var(--space-6)",
-          }}
-        >
-          <CheckCircle2 size={20} color="var(--status-success)" style={{ flexShrink: 0, marginTop: "2px" }} />
-          <div>
-            <h4 style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: "var(--status-success)", marginBottom: "2px" }}>
-              Message Received
-            </h4>
-            <p style={{ fontSize: "var(--text-xs)", color: "var(--text-primary)", margin: 0 }}>
-              Your message has been submitted successfully.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Failure Notification */}
-      {status === "error" && (
-        <div
-          role="alert"
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: "var(--space-3)",
-            padding: "var(--space-4)",
-            borderRadius: "var(--radius-md)",
-            backgroundColor: "var(--status-danger-bg)",
-            border: "1px solid rgba(239, 68, 68, 0.3)",
-            marginBottom: "var(--space-6)",
-          }}
-        >
-          <AlertCircle size={20} color="var(--status-danger)" style={{ flexShrink: 0, marginTop: "2px" }} />
-          <div>
-            <h4 style={{ fontSize: "var(--text-sm)", fontWeight: 700, color: "var(--status-danger)", marginBottom: "2px" }}>
-              Notice
-            </h4>
-            <p style={{ fontSize: "var(--text-xs)", color: "var(--text-primary)", margin: 0 }}>
-              Unable to send your message right now. Please contact me directly by email.
-            </p>
-            <div style={{ marginTop: "var(--space-2)" }}>
-              <a
-                href={`mailto:${contactEmail}`}
-                style={{
-                  fontSize: "var(--text-xs)",
-                  color: "var(--accent)",
-                  fontWeight: 600,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              >
-                <Mail size={12} />
-                Open Email Client
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Name Input */}
       <div style={{ marginBottom: "var(--space-4)" }}>
@@ -389,6 +173,7 @@ export default function ContactForm({ isConfigured = false }) {
         </label>
         <input
           id="contact-name"
+          aria-describedby={errors.name ? "error-name" : undefined} autoComplete="name"
           name="name"
           maxLength={100}
           type="text"
@@ -411,7 +196,7 @@ export default function ContactForm({ isConfigured = false }) {
           }}
         />
         {errors.name && (
-          <span style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
+          <span role="alert" id="error-name" style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
             {errors.name}
           </span>
         )}
@@ -433,6 +218,7 @@ export default function ContactForm({ isConfigured = false }) {
         </label>
         <input
           id="contact-email"
+          aria-describedby={errors.email ? "error-email" : undefined} autoComplete="email"
           name="email"
           maxLength={120}
           type="email"
@@ -455,7 +241,7 @@ export default function ContactForm({ isConfigured = false }) {
           }}
         />
         {errors.email && (
-          <span style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
+          <span role="alert" id="error-email" style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
             {errors.email}
           </span>
         )}
@@ -477,12 +263,13 @@ export default function ContactForm({ isConfigured = false }) {
         </label>
         <input
           id="contact-subject"
+          aria-describedby={errors.subject ? "error-subject" : undefined}
           name="subject"
           maxLength={150}
           type="text"
           value={formData.subject}
           onChange={handleChange}
-          placeholder="Internship inquiry / Project discussion"
+          placeholder="What is your message about?"
           aria-invalid={errors.subject ? "true" : "false"}
           disabled={status === "loading"}
           required
@@ -499,7 +286,7 @@ export default function ContactForm({ isConfigured = false }) {
           }}
         />
         {errors.subject && (
-          <span style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
+          <span role="alert" id="error-subject" style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
             {errors.subject}
           </span>
         )}
@@ -521,12 +308,13 @@ export default function ContactForm({ isConfigured = false }) {
         </label>
         <textarea
           id="contact-message"
+          aria-describedby={errors.message ? "error-message" : undefined}
           name="message"
           maxLength={3000}
           rows={5}
           value={formData.message}
           onChange={handleChange}
-          placeholder="Describe your inquiry, role, or project..."
+          placeholder="Write your message here"
           aria-invalid={errors.message ? "true" : "false"}
           disabled={status === "loading"}
           required
@@ -545,18 +333,22 @@ export default function ContactForm({ isConfigured = false }) {
           }}
         />
         {errors.message && (
-          <span style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
+          <span role="alert" id="error-message" style={{ color: "var(--status-danger)", fontSize: "var(--text-xs)", marginTop: "4px", display: "block" }}>
             {errors.message}
           </span>
         )}
       </div>
 
+      {mode === "local" && status !== "saved" && (
+        <p className="contact-note" id="local-note">Local preview. Messages are saved on this computer only.</p>
+      )}
       <div>
         <Button
           type="submit"
           variant="primary"
           size="lg"
-          disabled={status === "loading"}
+          disabled={status === "loading" || mode === "checking"}
+          aria-describedby={mode === "local" && status !== "saved" ? "local-note" : undefined}
           style={{ width: "100%", gap: "var(--space-2)" }}
         >
           {status === "loading" ? (
@@ -567,26 +359,28 @@ export default function ContactForm({ isConfigured = false }) {
           ) : (
             <>
               <Send size={18} aria-hidden="true" />
-              <span>Send Message</span>
+              <span>{mode === "draft" ? "Open email draft" : "Send Message"}</span>
             </>
           )}
         </Button>
       </div>
-
-      <p
-        style={{
-          marginTop: "var(--space-4)",
-          fontSize: "var(--text-xs)",
-          color: "var(--text-muted)",
-          textAlign: "center",
-          margin: "var(--space-4) 0 0 0",
-        }}
-      >
-        Direct email alternative:{" "}
-        <a href={`mailto:${contactEmail}`} style={{ color: "var(--accent)", textDecoration: "underline" }}>
-          {contactEmail}
-        </a>
-      </p>
+      <div role="status" className="contact-result">
+        {status === "draft" && "Review and send the draft in your email app."}
+        {(status === "saved" || status === "success") && (
+          <><CheckCircle2 size={18} aria-hidden="true" />
+            {status === "saved" ? "Saved to the local inbox. No email was sent." : "Thanks, your message was submitted."}
+          </>
+        )}
+      </div>
+      {(status === "error" || status === "limited") && (
+        <div role="alert" className="contact-result">
+          <AlertCircle size={18} aria-hidden="true" />
+          <div>
+            {status === "limited" ? "Please wait a minute before trying again." : "Submission could not be confirmed. Your message is still here."}
+            {" "}<a href={draftUrl()}><Mail size={14} aria-hidden="true" /> Open email draft</a>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

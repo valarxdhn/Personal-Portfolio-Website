@@ -17,23 +17,23 @@ function isRateLimited(ip) {
   return false;
 }
 
-/**
- * GET /api/contact
- * Public check to determine whether genuine backend email delivery is configured.
- */
+// Resolve delivery on the server at runtime, even on a statically built homepage.
+export const dynamic = "force-dynamic";
+
+function deliveryMode() {
+  if (process.env.CONTACT_EMAIL_API_KEY?.trim()) return "email";
+  if (!process.env.VERCEL && process.env.CONTACT_LOCAL_INBOX === "1") return "local";
+  return "draft";
+}
+
 export async function GET() {
-  const isConfigured = Boolean(process.env.CONTACT_EMAIL_API_KEY);
+  const mode = deliveryMode();
   return NextResponse.json(
-    { configured: isConfigured },
-    { status: 200 }
+    { configured: mode === "email", mode },
+    { headers: { "Cache-Control": "no-store" } }
   );
 }
 
-/**
- * POST /api/contact
- * Handles genuine email dispatch via Resend.
- * Strictly avoids simulated success or ephemeral filesystem storage.
- */
 export async function POST(request) {
   try {
     const clientIp =
@@ -112,12 +112,18 @@ export async function POST(request) {
       );
     }
 
-    // 6. Verify Production Email Provider Configuration
-    const apiKey = process.env.CONTACT_EMAIL_API_KEY;
+    // Explicit local preview mode only. Never expose a message-reading endpoint.
+    // A failed email request must never silently switch to local storage.
+    if (deliveryMode() === "local") {
+      const { saveInquiry } = await import("./inbox");
+      await saveInquiry({ name, email, subject, message });
+      return NextResponse.json({ success: true, mode: "local" }, { status: 201 });
+    }
+
+    const apiKey = process.env.CONTACT_EMAIL_API_KEY?.trim();
     const recipient = process.env.CONTACT_RECIPIENT_EMAIL || "dhanushmk95@gmail.com";
     const fromAddress = process.env.CONTACT_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
 
-    // If API key is not configured, do NOT fake success or save to local filesystem.
     if (!apiKey) {
       return NextResponse.json(
         {
@@ -147,6 +153,7 @@ export async function POST(request) {
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(emailPayload),
+        signal: AbortSignal.timeout(10000),
       });
     } catch {
       // Network failure reaching provider
@@ -186,6 +193,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
+        mode: "email",
         message: "Your message has been submitted successfully.",
       },
       { status: 200 }
