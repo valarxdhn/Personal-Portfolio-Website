@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
   FileDown,
@@ -12,7 +11,7 @@ import {
   Cpu,
 } from "lucide-react";
 import Button from "@/components/Button";
-import MaterialField from "@/components/MaterialField";
+import SearchLab from "@/components/SearchLab";
 import HeroCard from "@/components/HeroCard";
 import SectionHeading from "@/components/SectionHeading";
 import ProjectCard from "@/components/ProjectCard";
@@ -35,9 +34,10 @@ import { publishedPaper, conferencePresentation } from "@/data/research";
 import { socialLinks } from "@/data/social";
 
 export const metadata = {
-  title: "Dhanush | Computer Science Engineering Student & Software Developer",
+  alternates: { canonical: "/" },
+  title: "Dhanush | Computer Science Engineering Student | Aspiring Software Developer",
   description:
-    "Single-page developer portfolio of Dhanush: academic background, Sahyadri College B.E. CSE (CGPA: 8.85), core technical stack, real-world engineering projects, IJIRT research publication, and verified achievements.",
+    personalData.introduction,
 };
 
 export default function SinglePagePortfolio() {
@@ -48,23 +48,22 @@ export default function SinglePagePortfolio() {
     <>
       {/* ===================================================================
           1. HERO / HOME SECTION
-          AURAL Interactive Experience: Procedural Material Field & 3D Hero Card
+          Projected trefoil knot
           =================================================================== */}
       <section id="home" className="aural-hero-section">
-        {/* Procedural WebGL/Canvas Acoustic Depth Canvas */}
-        <MaterialField />
+
+
 
         <div className="container aural-hero-container">
           <div className="aural-hero-grid">
             {/* Left Column: Greeting, Identity & Primary Actions */}
             <div className="aural-hero-lead">
-              <p className="aural-hero-greeting">Hi, I'm</p>
+              <p className="aural-hero-greeting">Mangaluru · India</p>
               <h1 className="aural-hero-name">{personalData.name}</h1>
               <p className="aural-hero-headline">{personalData.headline}</p>
 
               <p className="aural-hero-intro">
-                I build practical software applications with an interest in backend engineering, data structures, and applied AI.
-                Currently an undergraduate at Sahyadri College of Engineering and Management (First-Year CGPA: 8.85).
+                {personalData.introduction}
               </p>
 
               {/* Action Controls */}
@@ -75,12 +74,12 @@ export default function SinglePagePortfolio() {
                 </Button>
 
                 <Button
-                  href="mailto:dhanushmk95@gmail.com?subject=Resume%20Request%20-%20Dhanush"
+                  href={personalData.resumeUrl} download
                   variant="secondary"
-                  title="Request resume via email"
+                  title="Download resume (PDF)"
                 >
                   <FileDown size={15} aria-hidden="true" />
-                  <span>Request Resume</span>
+                  <span>Download Resume</span>
                 </Button>
 
                 {/* Social Connectors */}
@@ -109,7 +108,7 @@ export default function SinglePagePortfolio() {
               </div>
             </div>
 
-            {/* Right Column: 3D Perspective Photo Card */}
+            {/* Right Column: Computational scene */}
             <HeroCard />
           </div>
         </div>
@@ -125,7 +124,7 @@ export default function SinglePagePortfolio() {
             <SectionHeading
               eyebrow="01 // BACKGROUND"
               title="About Me"
-              subtitle="Computer Science Engineering student at Sahyadri College of Engineering and Management focused on backend software development, algorithms, and practical engineering solutions."
+              subtitle="Academic background and project contributions."
               align="left"
             />
           </RevealSection>
@@ -167,16 +166,16 @@ export default function SinglePagePortfolio() {
                 </p>
 
                 <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.75, marginBottom: "var(--space-4)" }}>
-                  I am a Computer Science and Engineering undergraduate student at{" "}
+                  B.E. in Computer Science and Engineering at{" "}
                   <strong style={{ color: "var(--text-primary)" }}>
                     Sahyadri College of Engineering and Management
                   </strong>{" "}
-                  in Mangalore, Karnataka, holding a verified first-year cumulative CGPA of{" "}
+                  in Mangalore, Karnataka, with a first-year CGPA of{" "}
                   <strong style={{ color: "var(--text-primary)" }}>8.85 / 10.0</strong>.
                 </p>
 
                 <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.75, marginBottom: "var(--space-5)" }}>
-                  My engineering focus centers on writing clean, deterministic software and constructing practical systems. Through computational research, competitive programming, and collegiate initiatives, I explore transportation delay estimation, electric vehicle infrastructure optimization, and applied machine learning models.
+                  Mithya AI is a personal chatbot project. Other project contributions focus on implementing code, including work on EcoGene Watch, a team project presented at the college Demo Day.
                 </p>
 
                 {/* Three Compact Metric Pills */}
@@ -205,13 +204,13 @@ export default function SinglePagePortfolio() {
                   </Button>
 
                   <Button
-                    href="mailto:dhanushmk95@gmail.com?subject=Resume%20Request%20-%20Dhanush"
+                    href={personalData.resumeUrl} download
                     variant="secondary"
                     className="about-cta-btn-secondary"
-                    title="Request resume via email"
+                    title="Download resume (PDF)"
                   >
                     <FileDown size={15} className="about-btn-download-icon" aria-hidden="true" />
-                    <span>Request Resume</span>
+                    <span>Download Resume</span>
                   </Button>
                 </div>
               </div>
@@ -228,11 +227,17 @@ export default function SinglePagePortfolio() {
         <div className="container">
           <RevealSection>
             <SectionHeading
-              eyebrow="02 // ACADEMIC STANDING"
-              title="Education & Academic Standing"
-              subtitle="Verified academic milestones demonstrating foundational rigor, mathematical discipline, and consistent scholastic performance."
+              eyebrow="02 // 2025–2029"
+              title="My Engineering Journey"
+              subtitle="From programming fundamentals to research and independent projects."
               align="left"
             />
+            <ol className="journey">
+              <li><strong>2025 · Starting my degree</strong><p>B.E. studies began with programming fundamentals and problem solving.</p></li>
+              <li><strong>2026 · Research and presentation</strong><p><a href="#research">Research &amp; Publications</a> includes an IJIRT paper and a separate international conference presentation.</p></li>
+              <li><strong>Second year · Building and testing</strong><p>Ongoing independent development on SkillGraph explores how AI can support computer science learning.</p></li>
+              <li><strong>Future learning goals</strong><p>Practise data structures, algorithms and problem solving. Strengthen backend development and database design. Explore AI application development and architecture choices that make software more reliable and scalable.</p></li>
+            </ol>
           </RevealSection>
 
           <RevealSection delay={0.06}>
@@ -337,15 +342,15 @@ export default function SinglePagePortfolio() {
 
       {/* ===================================================================
           4. CORE TECHNICAL STACK SECTION
-          Interactive 3D Skill Cards Cascading with StaggerGrid
+          Skills and examples
           =================================================================== */}
       <section id="skills" className="section" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="container">
           <RevealSection>
             <SectionHeading
-              eyebrow="03 // CORE COMPETENCIES"
+              eyebrow="03 // LEARNING"
               title="Technical Skills"
-              subtitle="Programming languages, database frameworks, and developer tools applied in coursework, algorithmic problem-solving, and web development."
+              subtitle="Tools used in projects, current study areas and experiments."
               align="left"
             />
           </RevealSection>
@@ -354,7 +359,7 @@ export default function SinglePagePortfolio() {
             staggerDelay={0.08}
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
               gap: "var(--space-6)",
             }}
           >
@@ -369,7 +374,7 @@ export default function SinglePagePortfolio() {
 
       {/* ===================================================================
           5. FEATURED PROJECTS SECTION
-          Production-Grade Systems Cascading with StaggerGrid
+          Featured work and project archive
           =================================================================== */}
       <section id="projects" className="section" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="container">
@@ -385,22 +390,29 @@ export default function SinglePagePortfolio() {
               }}
             >
               <div>
-                <span className="section-eyebrow">04 // ARCHITECTURAL REPOSITORIES</span>
+                <span className="section-eyebrow">04 // SELECTED WORK</span>
                 <h2 className="section-title">Featured Projects</h2>
                 <p className="section-subtitle">
-                  Software engineering applications addressing railway delay tracking, EV charging slot discovery, and collegiate event management.
+                  Five projects in public data, education, sustainability, AI and transport.
                 </p>
               </div>
             </div>
           </RevealSection>
 
-          <StaggerGrid staggerDelay={0.08} className="grid grid-cols-3">
-            {projectsData.map((project) => (
-              <StaggerItem key={project.id}>
-                <ProjectCard project={project} />
-              </StaggerItem>
+          <div className="work-grid showcase">
+            {projectsData.slice(0, 5).map(project => (
+              <ProjectCard key={project.id} project={project} />
             ))}
-          </StaggerGrid>
+          </div>
+          <details className="work-archive">
+            <summary>Earlier projects ({projectsData.length - 5})</summary>
+            <div className="work-grid">
+              {projectsData.slice(5).map(project => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          </details>
+          <SearchLab />
         </div>
       </section>
 
@@ -414,7 +426,7 @@ export default function SinglePagePortfolio() {
             <SectionHeading
               eyebrow="05 // ACADEMIC RESEARCH"
               title="Research & Publications"
-              subtitle="Peer-reviewed scientific contributions in student retention prediction, explainable AI, and international conference presentations."
+              subtitle="Journal publication and international conference presentation."
               align="left"
             />
           </RevealSection>
@@ -448,17 +460,17 @@ export default function SinglePagePortfolio() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
                 gap: "var(--space-10)",
                 alignItems: "flex-start",
               }}
             >
               {/* Left Column: Direct Inquiries Information */}
               <div>
-                <span className="section-eyebrow">07 // DIRECT TRANSMISSION</span>
+                <span className="section-eyebrow">07 // CONTACT</span>
                 <h2 className="section-title">Contact &amp; Collaboration</h2>
                 <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.7, marginBottom: "var(--space-6)" }}>
-                  I am actively seeking software engineering internships, technical collaborations, and research discussions. Feel free to send an inquiry directly via the form or email.
+                  For internship opportunities, project collaborations or research discussions, use the form or email below.
                 </p>
 
                 <div style={{ display: "grid", gap: "var(--space-4)", fontSize: "var(--text-sm)", marginBottom: "var(--space-6)" }}>
@@ -556,7 +568,7 @@ export default function SinglePagePortfolio() {
                     }}
                     aria-hidden="true"
                   />
-                  <span>Open for Summer / Fall Internships</span>
+                  <span>Interested in internship opportunities</span>
                 </div>
               </div>
 

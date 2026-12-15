@@ -1,27 +1,71 @@
 export const skillCategories = [
   {
-    name: "Programming Languages",
-    description: "Core languages used for algorithms, problem-solving, and software development.",
-    skills: [
-      { name: "C", type: "language", icon: "Code2" },
-      { name: "C++", type: "language", icon: "Cpu" },
-      { name: "Python", type: "language", icon: "Terminal" },
-      { name: "Java", type: "language", icon: "Coffee" },
-    ],
+    "name": "Implemented in projects",
+    "description": "Next.js and React in SkillGraph, Supabase in EcoGene Watch, and Git for version control.",
+    "skills": [
+      {
+        "name": "JavaScript",
+        "icon": "Code2"
+      },
+      {
+        "name": "Next.js",
+        "icon": "Code2"
+      },
+      {
+        "name": "React",
+        "icon": "Code2"
+      },
+      {
+        "name": "Supabase",
+        "icon": "Code2"
+      },
+      {
+        "name": "Git",
+        "icon": "Code2"
+      }
+    ]
   },
   {
-    name: "Backend & Database",
-    description: "Backend database and cloud application backend technologies.",
-    skills: [
-      { name: "Supabase", type: "backend", icon: "Database" },
-    ],
+    "name": "Currently learning",
+    "description": "Programming, data structures and algorithms through coursework and practice problems.",
+    "skills": [
+      {
+        "name": "C",
+        "icon": "Code2"
+      },
+      {
+        "name": "C++",
+        "icon": "Code2"
+      },
+      {
+        "name": "Python",
+        "icon": "Code2"
+      },
+      {
+        "name": "Data Structures and Algorithms", "icon": "Code2"
+      },
+      {
+        "name": "Java",
+        "icon": "Code2"
+      }
+    ]
   },
   {
-    name: "Development Tools",
-    description: "Version control and collaborative workflow systems.",
-    skills: [
-      { name: "Git", type: "tool", icon: "GitBranch" },
-      { name: "GitHub", type: "tool", icon: "Github" },
-    ],
-  },
+    "name": "Experimentally explored",
+    "description": "Routing requests in Mithya AI and modelling bus movement in ROUTELESS.",
+    "skills": [
+      {
+        "name": "AI model routing",
+        "icon": "Code2"
+      },
+      {
+        "name": "Leaflet",
+        "icon": "Code2"
+      },
+      {
+        "name": "GPS simulation",
+        "icon": "Code2"
+      }
+    ]
+  }
 ];

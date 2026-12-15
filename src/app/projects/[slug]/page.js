@@ -22,6 +22,8 @@ export function generateMetadata({ params }) {
   return {
     title: `${project.shortTitle} | Projects | Dhanush`,
     description: project.description,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: { title: project.title, description: project.description, url: `/projects/${project.slug}`, type: "article" },
   };
 }
 
@@ -70,9 +72,7 @@ export default function ProjectDetailPage({ params }) {
             {project.title}
           </h1>
 
-          <p style={{ fontSize: "var(--text-base)", color: "var(--text-secondary)", lineHeight: 1.65 }}>
-            {project.description}
-          </p>
+
         </div>
 
         {/* Real Links Bar (if available) */}
@@ -100,96 +100,31 @@ export default function ProjectDetailPage({ params }) {
             {project.demoUrl && (
               <Button href={project.demoUrl} isExternal variant="secondary" size="sm">
                 <ExternalLink size={14} aria-hidden="true" />
-                <span>Live Demonstration</span>
+                <span>Open project</span>
               </Button>
             )}
           </div>
         )}
 
-        {/* Problem Statement and System Overview */}
-        <div
-          style={{
-            display: "grid",
-            gap: "var(--space-6)",
-            marginBottom: "var(--space-8)",
-          }}
-        >
-          {/* The Problem */}
-          <section
-            className="card"
-            style={{
-              padding: "var(--space-6)",
-              backgroundColor: "var(--bg-secondary)",
-              border: "1px solid var(--border)",
-            }}
-          >
-            <h2 style={{ fontSize: "var(--text-base)", fontWeight: 700, marginBottom: "var(--space-2)" }}>
-              The Problem Being Solved
-            </h2>
-            <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.7, margin: 0 }}>
-              {project.problemStatement}
-            </p>
+        <p className="case-lead">{project.description}</p>
+        {project.flow && <section className="project-note">
+          <h2>How it works</h2>
+          <ol className="flow">{project.flow.map(step => <li key={step}>{step}</li>)}</ol>
+          <p>{project.implementation}</p>
+        </section>}
+        {[
+          ["Design question", project.challenge],
+          ["Contribution", project.contribution],
+          ["Project implementation", !project.flow && project.implementation],
+          ["Learning takeaway", project.lesson],
+          ["Limitations and open questions", project.limit],
+          ["Possible next step", project.next],
+        ].filter(([,body]) => body).map(([heading, body]) => (
+          <section className="project-note" key={heading}>
+            <h2>{heading}</h2>
+            <p>{body}</p>
           </section>
-
-          {/* System Overview */}
-          <section
-            className="card"
-            style={{
-              padding: "var(--space-6)",
-              backgroundColor: "var(--bg-secondary)",
-              border: "1px solid var(--border)",
-            }}
-          >
-            <h2 style={{ fontSize: "var(--text-base)", fontWeight: 700, marginBottom: "var(--space-2)" }}>
-              Technical Approach & Overview
-            </h2>
-            <p style={{ fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.7, margin: 0 }}>
-              {project.overview}
-            </p>
-          </section>
-        </div>
-
-        {/* Key Features & Architecture Focus */}
-        <section
-          className="card"
-          style={{
-            padding: "var(--space-6)",
-            backgroundColor: "var(--bg-secondary)",
-            border: "1px solid var(--border)",
-            marginBottom: "var(--space-8)",
-          }}
-        >
-          <h2 style={{ fontSize: "var(--text-base)", fontWeight: 700, marginBottom: "var(--space-3)" }}>
-            Implementation Focus & Key Features
-          </h2>
-
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-              display: "grid",
-              gap: "var(--space-3)",
-            }}
-          >
-            {project.keyFeatures.map((feat, i) => (
-              <li
-                key={i}
-                style={{
-                  fontSize: "var(--text-sm)",
-                  color: "var(--text-secondary)",
-                  lineHeight: 1.6,
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "var(--space-2)",
-                }}
-              >
-                <span style={{ color: "var(--accent)", fontWeight: 700 }}>•</span>
-                <span>{feat}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        ))}
 
         {/* Confirmed Technologies */}
         <section
@@ -203,9 +138,9 @@ export default function ProjectDetailPage({ params }) {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-3)" }}>
             <Code2 size={16} color="var(--accent)" aria-hidden="true" />
-            <h3 style={{ fontSize: "var(--text-sm)", fontWeight: 700, margin: 0 }}>
-              Technologies Applied
-            </h3>
+            <h2 style={{ fontSize: "var(--text-sm)", fontWeight: 700, margin: 0 }}>
+              Project technologies
+            </h2>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
             {project.technologies.map((t) => (

@@ -1,7 +1,7 @@
 export const personalData = {
   name: "Dhanush",
   email: "dhanushmk95@gmail.com",
-  headline: "Computer Science Engineering Student & Software Developer",
+  headline: "Computer Science Engineering Student | Aspiring Software Developer",
   role: "Computer Science Engineering Student",
   location: "Mangalore, Karnataka, India",
   college: "Sahyadri College of Engineering and Management",
@@ -12,10 +12,8 @@ export const personalData = {
   profileImageAlt: "Dhanush - Computer Science Engineering Student",
   logoImage: "/images/logo-mark.png",
   fullLogoImage: "/images/logo.png",
-  introduction:
-    "Computer Science Engineering student at Sahyadri College of Engineering and Management with a First-Year CGPA of 8.85. Focused on backend engineering, data structures, and practical software applications in transportation intelligence and applied AI. Proficient in C, C++, Python, Java, and Git.",
-  shortBio:
-    "Computer Science Engineering student building practical software applications with an interest in backend engineering, data structures, and applied AI.",
+  introduction: "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
+  shortBio: "Second-year CSE student exploring software development, problem solving and AI.",
   interests: [
     "Backend Software Development",
     "Data Structures & Algorithms",

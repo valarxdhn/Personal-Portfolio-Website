@@ -390,6 +390,7 @@ export default function ContactForm({ isConfigured = false }) {
         <input
           id="contact-name"
           name="name"
+          maxLength={100}
           type="text"
           value={formData.name}
           onChange={handleChange}
@@ -433,6 +434,7 @@ export default function ContactForm({ isConfigured = false }) {
         <input
           id="contact-email"
           name="email"
+          maxLength={120}
           type="email"
           value={formData.email}
           onChange={handleChange}
@@ -476,6 +478,7 @@ export default function ContactForm({ isConfigured = false }) {
         <input
           id="contact-subject"
           name="subject"
+          maxLength={150}
           type="text"
           value={formData.subject}
           onChange={handleChange}
@@ -519,6 +522,7 @@ export default function ContactForm({ isConfigured = false }) {
         <textarea
           id="contact-message"
           name="message"
+          maxLength={3000}
           rows={5}
           value={formData.message}
           onChange={handleChange}

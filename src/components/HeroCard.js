@@ -1,140 +1,77 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
-import { personalData } from "@/data/personal";
+import { useEffect, useRef } from "react";
 
-/**
- * HeroCard Component
- * Premium Interactive 3D Tactile Profile Card.
- *
- * Features:
- * - True CSS 3D perspective tilt (`rotateX`, `rotateY`, `scale3d`).
- * - Layered stereoscopic depth (`preserve-3d` with `translateZ` on image & reticles).
- * - Dynamic light-source cast shadow reacting inversely to cursor position.
- * - Specular radial glare illumination tracking cursor movement.
- * - Smooth transition dampening on enter/leave.
- * - Automatic mobile/coarse-pointer detection to disable tilt and preserve clean presentation.
- * - Zero image distortion, preserving Dhanush's authentic portrait.
- */
+// A (2,3) torus knot sampled in three dimensions and projected onto the SVG.
+function project(i, spin, pitch) {
+  const t = i * Math.PI / 72;
+  const r = 116 + 48 * Math.cos(3*t);
+  const x = r * Math.cos(2*t + spin);
+  const y = r * Math.sin(2*t + spin);
+  const z = 68 * Math.sin(3*t);
+  const depth = y * Math.sin(pitch) + z * Math.cos(pitch);
+  const scale = 570 / (570 - depth);
+  return [220 + x*scale, 220 + (y*Math.cos(pitch)-z*Math.sin(pitch))*scale, scale];
+}
+
+function ring(i, spin, pitch) {
+  const [x,y,s] = project(i,spin,pitch);
+  const [u,v] = project(i+0.2,spin,pitch);
+  const angle = Math.atan2(v-y,u-x)*180/Math.PI;
+  return "translate("+x.toFixed(2)+" "+y.toFixed(2)+") rotate("+angle.toFixed(2)+") scale("+s.toFixed(3)+")";
+}
+
 export default function HeroCard() {
-  const cardRef = useRef(null);
-  const [transform, setTransform] = useState("perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)");
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
-  const [shadow, setShadow] = useState({ x: 0, y: 16, blur: 36, opacity: 0.5 });
-  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-
+  const scene = useRef(null);
   useEffect(() => {
-    // Detect mobile touch / coarse pointers and reduced-motion preferences
-    const coarseQuery = window.matchMedia("(pointer: coarse), (hover: none)");
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const updateCapabilities = () => {
-      setIsCoarsePointer(coarseQuery.matches || motionQuery.matches);
-    };
-
-    updateCapabilities();
-
-    coarseQuery.addEventListener("change", updateCapabilities);
-    motionQuery.addEventListener("change", updateCapabilities);
-
+    const svg = scene.current;
+    const media = matchMedia("(prefers-reduced-motion: no-preference) and (min-width: 800px) and (pointer: fine)");
+    const loops = svg.querySelectorAll("ellipse");
+    let visible = false, frame, last = 0, x = 0, y = 0, dx = 0, dy = 0;
+    function draw(time) {
+      frame = requestAnimationFrame(draw);
+      if (time-last < 40) return;
+      last = time;
+      x += (dx-x)*.1;
+      y += (dy-y)*.1;
+      const spin = .3 + .18*Math.sin(time/5100) + x*.28;
+      const pitch = .62 + .09*Math.sin(time/3300) + y*.24;
+      loops.forEach((el,i) => el.setAttribute("transform",ring(i,spin,pitch)));
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (visible && media.matches && !document.hidden) frame=requestAnimationFrame(draw);
+    }
+    function move(e) {
+      const rect = svg.getBoundingClientRect();
+      dx = (e.clientX-rect.left)/rect.width-.5;
+      dy = (e.clientY-rect.top)/rect.height-.5;
+    }
+    function reset() { dx=dy=0; }
+    const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
+    observer.observe(svg);
+    media.addEventListener("change",sync);
+    document.addEventListener("visibilitychange",sync);
+    svg.addEventListener("pointermove",move);
+    svg.addEventListener("pointerleave",reset);
     return () => {
-      coarseQuery.removeEventListener("change", updateCapabilities);
-      motionQuery.removeEventListener("change", updateCapabilities);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      media.removeEventListener("change",sync);
+      document.removeEventListener("visibilitychange",sync);
+      svg.removeEventListener("pointermove",move);
+      svg.removeEventListener("pointerleave",reset);
     };
-  }, []);
-
-  const handleMouseMove = useCallback((e) => {
-    if (isCoarsePointer || !cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    // Subtle restrained tilt angles (max ~6.5 degrees)
-    const rotateX = ((y - centerY) / centerY) * -6.5;
-    const rotateY = ((x - centerX) / centerX) * 6.5;
-
-    // Calculate realistic dynamic drop shadow moving away from cursor
-    const shadowOffsetX = ((x - centerX) / centerX) * -12;
-    const shadowOffsetY = 16 + ((y - centerY) / centerY) * -8;
-
-    setTransform(
-      `perspective(1200px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale3d(1.018, 1.018, 1.018)`
-    );
-
-    setGlare({
-      x: (x / rect.width) * 100,
-      y: (y / rect.height) * 100,
-      opacity: 0.22,
-    });
-
-    setShadow({
-      x: shadowOffsetX,
-      y: shadowOffsetY,
-      blur: 42,
-      opacity: 0.6,
-    });
-  }, [isCoarsePointer]);
-
-  const handleMouseEnter = useCallback(() => {
-    if (isCoarsePointer) return;
-    setIsHovered(true);
-  }, [isCoarsePointer]);
-
-  const handleMouseLeave = useCallback(() => {
-    setIsHovered(false);
-    setTransform("perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px) scale3d(1, 1, 1)");
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
-    setShadow({ x: 0, y: 16, blur: 36, opacity: 0.5 });
-  }, []);
-
-  return (
-    <div className="aural-hero-card-wrapper">
-      <div
-        ref={cardRef}
-        className="aural-hero-card"
-        style={{
-          transform,
-          boxShadow: `${shadow.x.toFixed(1)}px ${shadow.y.toFixed(1)}px ${shadow.blur}px rgba(0, 0, 0, ${shadow.opacity}), 0 0 24px rgba(56, 189, 248, ${isHovered ? 0.14 : 0.05})`,
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-      >
-        {/* Precision 3D Elevated Corner Reticles */}
-        <span className="aural-corner aural-corner-tl" aria-hidden="true">+</span>
-        <span className="aural-corner aural-corner-tr" aria-hidden="true">+</span>
-        <span className="aural-corner aural-corner-bl" aria-hidden="true">+</span>
-        <span className="aural-corner aural-corner-br" aria-hidden="true">+</span>
-
-        {/* Specular Interactive Lighting Glare */}
-        <div
-          className="aural-glare"
-          style={{
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.32) 0%, rgba(56, 189, 248, 0.15) 30%, rgba(255, 255, 255, 0) 68%)`,
-            opacity: glare.opacity,
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Central Authentic Portrait Frame (Elevated with translateZ) */}
-        <div className="aural-portrait-viewport">
-          <Image
-            src={personalData.profileImage}
-            alt={personalData.profileImageAlt}
-            fill
-            sizes="(max-width: 860px) 260px, 340px"
-            priority
-            style={{ objectFit: "cover", objectPosition: "center 20%" }}
-          />
-          <div className="aural-portrait-shadow" aria-hidden="true" />
-        </div>
-      </div>
-    </div>
-  );
+  },[]);
+  return <figure className="knot">
+    <svg ref={scene} viewBox="0 0 440 440" aria-hidden="true" fill="none">
+      <circle cx="220" cy="220" r="205" stroke="#92cfff38" strokeDasharray="1 6"/>
+      <path d="M5 220h45m340 0h45M220 5v45m0 340v45" stroke="#8cd8ff60"/>
+      {Array.from({length:144},(_,i)=>
+        <ellipse key={i} rx="11" ry="28" transform={ring(i,.3,.62)}
+          stroke={["#83eeff","#72baff","#948cff"][Math.floor(i/48)]}
+          strokeWidth={i%12===0?2:1} opacity={i%12===0?1:.65}/>)}
+    </svg>
+    <figcaption>Trefoil knot · 144 cross sections</figcaption>
+  </figure>;
 }

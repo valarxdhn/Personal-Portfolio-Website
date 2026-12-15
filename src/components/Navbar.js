@@ -11,7 +11,7 @@ import { personalData } from "@/data/personal";
 const navSections = [
   { id: "home", name: "Home", href: "#home" },
   { id: "about", name: "About", href: "#about" },
-  { id: "education", name: "Education", href: "#education" },
+  { id: "education", name: "Journey", href: "#education" },
   { id: "skills", name: "Skills", href: "#skills" },
   { id: "projects", name: "Projects", href: "#projects" },
   { id: "research", name: "Research", href: "#research" },
@@ -78,7 +78,7 @@ export default function Navbar() {
           if (typeof window !== "undefined" && window.__lenis) {
             window.__lenis.scrollTo(element, { offset: -80, duration: 1.0 });
           } else {
-            element.scrollIntoView({ behavior: "smooth" });
+            element.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           }
           window.history.pushState(null, "", `#${sectionId}`);
           setActiveSection(sectionId);
@@ -177,7 +177,7 @@ export default function Navbar() {
           aria-label="Main Navigation"
         >
           {navSections.map((item) => {
-            const isActive = activeSection === item.id;
+            const isActive = pathname === "/" ? activeSection === item.id : pathname.startsWith("/projects/") && item.id === "projects";
             const targetHref = pathname === "/" ? item.href : `/${item.href}`;
 
             return (
@@ -266,7 +266,7 @@ export default function Navbar() {
           }}
         >
           {navSections.map((item) => {
-            const isActive = activeSection === item.id;
+            const isActive = pathname === "/" ? activeSection === item.id : pathname.startsWith("/projects/") && item.id === "projects";
             const targetHref = pathname === "/" ? item.href : `/${item.href}`;
 
             return (

@@ -4,6 +4,6 @@ export default function robots() {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://dhanush-portfolio.vercel.app/sitemap.xml",
+    sitemap: "https://personal-portfolio-website-self-ten.vercel.app/sitemap.xml",
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 const EASE_OUT_CUBIC = [0.22, 1, 0.36, 1];
 
@@ -30,7 +30,7 @@ export function RevealSection({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={false}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
       transition={{
@@ -83,7 +83,7 @@ export function StaggerGrid({
   return (
     <motion.div
       variants={containerVariants}
-      initial="hidden"
+      initial={false}
       whileInView="show"
       viewport={{ once: true, amount }}
       className={className}
@@ -144,6 +144,16 @@ export function StaggerItem({
  * Gentle vertical parallax offset (y: [-15, 15]) on desktop only (min-width: 768px).
  * Automatically disabled on mobile or if reduced motion is preferred.
  */
+const desktopQuery = "(min-width: 768px)";
+function desktopSnapshot() {
+  return window.matchMedia(desktopQuery).matches;
+}
+function subscribeDesktop(onChange) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
 export function SubtleParallax({
   children,
   className = "",
@@ -153,15 +163,7 @@ export function SubtleParallax({
 }) {
   const shouldReduceMotion = useReducedMotion();
   const ref = useRef(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    setIsDesktop(mq.matches);
-    const handler = (e) => setIsDesktop(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  const isDesktop = useSyncExternalStore(subscribeDesktop, desktopSnapshot, () => false);
 
   const { scrollYProgress } = useScroll({
     target: ref,

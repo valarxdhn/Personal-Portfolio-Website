@@ -1,20 +1,21 @@
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import LiveBackground from "@/components/LiveBackground";
+
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import ScrollProgress from "@/components/ScrollProgress";
-import Preloader from "@/components/Preloader";
 
 export const metadata = {
-  title: "Dhanush | Computer Science Engineering Student & Developer",
+  metadataBase: new URL("https://personal-portfolio-website-self-ten.vercel.app"),
+  title: "Dhanush | Computer Science Engineering Student | Aspiring Software Developer",
   description:
-    "Personal portfolio of Dhanush, Computer Science Engineering Student at Sahyadri College of Engineering and Management (CGPA: 8.85). Showcasing real-world software engineering projects, IJIRT research publication, and technical skills.",
+    "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
   keywords: [
     "Dhanush",
     "Computer Science Engineering",
     "Sahyadri College",
-    "Software Developer",
+    "Aspiring Software Developer",
+    "EcoGene Watch", "SkillGraph", "Mithya AI", "ROUTELESS", "Sustainable Bharat",
     "Dynamic Train ETA",
     "VoltCharge",
     "CampusLoop",
@@ -24,10 +25,10 @@ export const metadata = {
   authors: [{ name: "Dhanush" }],
   creator: "Dhanush",
   openGraph: {
-    title: "Dhanush | Computer Science Engineering Student & Developer",
+    title: "Dhanush | Computer Science Engineering Student | Aspiring Software Developer",
     description:
-      "Computer Science Engineering student at Sahyadri College of Engineering and Management. Building practical software in transit analytics, full-stack development, and applied AI.",
-    url: "https://dhanush-portfolio.vercel.app",
+      "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
+    url: "https://personal-portfolio-website-self-ten.vercel.app",
     siteName: "Dhanush Portfolio",
     locale: "en_US",
     type: "website",
@@ -47,21 +48,18 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>
-        {/* Initial Session-Scoped Sleek Preloader */}
-        <Preloader />
 
         {/* Lenis Smooth Inertial Scrolling Provider */}
         <SmoothScrollProvider>
           {/* Top Fixed Cyan Scroll Progress Indicator */}
           <ScrollProgress />
 
-          {/* Fixed Technical Grid & Cursor Spotlight Layer */}
-          <LiveBackground />
+          <a href="#content" className="skip">Skip to content</a>
 
           {/* High-priority Interactive Foreground Layer */}
           <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", minHeight: "100vh", flex: 1 }}>
             <Navbar />
-            <main style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            <main id="content" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
               {children}
             </main>
             <Footer />

@@ -1,13 +1,13 @@
+import { projectsData } from "@/data/projects";
+
 export default function sitemap() {
-  const baseUrl = "https://dhanush-portfolio.vercel.app";
+  const baseUrl = "https://personal-portfolio-website-self-ten.vercel.app";
 
   const routes = [
     "",
     "/about",
     "/projects",
-    "/projects/dynamic-train-eta",
-    "/projects/voltcharge",
-    "/projects/campusloop",
+    ...projectsData.map(({ slug }) => `/projects/${slug}`),
     "/experience",
     "/skills",
     "/achievements",

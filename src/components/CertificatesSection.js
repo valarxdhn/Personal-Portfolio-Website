@@ -5,7 +5,9 @@ import { CheckCircle, ExternalLink, FileText } from "lucide-react";
 import CertificateCard from "./CertificateCard";
 import Button from "./Button";
 import { certificatesData, certificateCategories } from "@/data/certificates";
-import { achievementsData } from "@/data/achievements";
+import { achievementsData as records } from "@/data/achievements";
+
+const achievementsData = records.filter(({ id }) => !["milestone-journal", "milestone-conference"].includes(id));
 
 export default function CertificatesSection() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -33,7 +35,7 @@ export default function CertificatesSection() {
             <span className="section-eyebrow">06 // ACHIEVEMENTS &amp; CREDENTIALS</span>
             <h2 className="section-title">Certifications &amp; Achievements</h2>
             <p className="section-subtitle">
-              Peer-reviewed scholarly output, academic distinctions, verified industry credentials, and competitive milestones.
+              Coursework, certificates and student competitions.
             </p>
           </div>
 
@@ -52,7 +54,7 @@ export default function CertificatesSection() {
           >
             <CheckCircle size={13} color="var(--status-success)" aria-hidden="true" />
             <span>
-              <strong>10</strong> Documented Records ({achievementsData.length} Milestones · {certificatesData.length} Certificates)
+              <strong>{achievementsData.length + certificatesData.length}</strong> Documented Records ({achievementsData.length} Milestones · {certificatesData.length} Certificates)
             </span>
           </div>
         </div>
@@ -90,7 +92,7 @@ export default function CertificatesSection() {
               </h3>
             </div>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)" }}>
-              {achievementsData.length} Validated Milestones
+              {achievementsData.length} Milestones
             </span>
           </div>
 
@@ -184,7 +186,7 @@ export default function CertificatesSection() {
           </div>
         </div>
 
-        {/* SUBSECTION B: Verified Industry Credentials */}
+        {/* SUBSECTION B: Certificates */}
         <div>
           <div
             style={{
@@ -213,11 +215,11 @@ export default function CertificatesSection() {
                 SUBSECTION B // DOCUMENTED TRAINING &amp; CERTIFICATIONS
               </span>
               <h3 style={{ fontSize: "var(--text-lg)", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>
-                Verified Industry Credentials
+                Certificates
               </h3>
             </div>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--text-muted)" }}>
-              {certificatesData.length} Verified Certificates
+              {certificatesData.length} Certificates
             </span>
           </div>
 

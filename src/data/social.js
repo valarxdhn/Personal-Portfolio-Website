@@ -8,7 +8,7 @@ export const socialLinks = [
   },
   {
     name: "LinkedIn",
-    url: "https://linkedin.com",
+    url: "https://linkedin.com/in/dhanushmk14/",
     username: "Dhanush",
     icon: "Linkedin",
     isAvailable: true,
