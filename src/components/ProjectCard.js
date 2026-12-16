@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 export default function ProjectCard({ project, previous, next }) {
@@ -17,7 +18,7 @@ export default function ProjectCard({ project, previous, next }) {
         </a>
       </div>
       <nav className="island-nav" aria-label={`Navigate from ${name}`}>
-        <a href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> Back to portfolio</a>
+        <Link href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> Back to portfolio</Link>
         <div>
           {previous && (
             <a href={`#${previous.slug}`} aria-label={`Previous island, ${previous.shortTitle}`}

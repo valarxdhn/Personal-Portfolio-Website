@@ -1,22 +1,19 @@
 import { addSpring } from "./spring";
 import { createFlock } from "./flock";
 import {
-  Color, Group, Scene, PerspectiveCamera, WebGLRenderer, DirectionalLight, HemisphereLight, FogExp2,
+  BufferAttribute, BufferGeometry, Mesh, Color, Group, Scene, PerspectiveCamera, WebGLRenderer, DirectionalLight, HemisphereLight, FogExp2,
   Vector3, Box3, Frustum, Matrix4, DoubleSide, MeshLambertMaterial, PCFShadowMap
 } from "three";
-import { island } from "./island";
+import { island, landscapeMesh } from "./island";
 import { clouds, mineralTexture } from "./atmosphere";
 import { createStill } from "./still";
 
-export async function createWorld(container, signal, stillOnly=false, atlas=null) {
-  // Yield between independent generators so navigation and typing stay usable.
+export function createWorld(container, signal, stillOnly, atlas, onContextLost) {
+  // Only used if the cloud worker is unavailable.
   async function yieldTask(){
     if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
     else await new Promise(resolve=>setTimeout(resolve,0));
-    if(signal.aborted){
-      if(gl)gl.getExtension("WEBGL_lose_context")?.loseContext();
-      throw signal.reason;
-    }
+    cloudController.signal.throwIfAborted();
   }
   const canvas=document.createElement("canvas");
   const gl=!stillOnly && canvas.getContext("webgl2",{alpha:true, antialias:true, powerPreference:"low-power"});
@@ -28,13 +25,12 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   sun.position.set(-5,7,3);
   const ambient=new HemisphereLight(0xe1f2ff,0xb6bfd5,1.44);
   scene.add(sun,ambient);
-  await yieldTask();
-  const exploring=container.parentElement.classList.contains("project-islands");
-  const terrain=exploring?null:island(227,{compact,lightMesh:!gl,sceneName:"home"});
-  await yieldTask();
+  let exploring=false, fireflies=null;
   const breeze={value:0}, windTime={value:0}, windStrength={value:0};
   const grain=gl?mineralTexture():null;
-  if(gl&&terrain){
+  function setupHero(terrain){
+    if(!gl)return;
+    fireflies=addSpring(terrain,windTime,night,compact);
     terrain.material.map=grain;
     // Bend only the canopy and upper branches. Ground and trunk stay anchored.
     terrain.material.onBeforeCompile=shader=>{
@@ -56,7 +52,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   scene.add(camera);
   const trim=new MeshLambertMaterial({vertexColors:true,side:DoubleSide,map:grain});
   const night={value:0};
-  const fireflies=gl && terrain ? addSpring(terrain,windTime,night,compact) : null;
+
   trim.onBeforeCompile=shader=>{
     shader.uniforms.night=night;
     shader.vertexShader="attribute float lamp; varying float windowLight;\n"+shader.vertexShader.replace(
@@ -65,61 +61,141 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       "#include <emissivemap_fragment>",
       "#include <emissivemap_fragment>\n totalEmissiveRadiance+=night*windowLight*vec3(1.0,0.776,0.468);");
   };
-  const stops=Array.from(container.parentElement.querySelectorAll("[data-stop]"));
-  const projectStops=stops.map(stop=>exploring || stop.dataset.stop==="projects");
   const sky=new Group();
   scene.add(sky,sun.target);
-  // Keep every scroll anchor, but build only the landscapes in view first.
-  const groups=stops.map(stop=>{
-    const group=new Group();
-    if(stop.dataset.stop==="home")group.add(terrain);
-    else group.scale.setScalar(.91);
-    scene.add(group);
-    return group;
-  });
+  // Keep a bounded cache of groups for the two tours. Inactive groups are
+  // invisible but still belong to the scene, so cleanup disposes them too.
+  const cache=new Map();
+  let stops=[],groups=[],projectStops=[],folios=[],offsets,ends,islandY,centers;
+  function setRoute(page){
+    if(disposed)return;
+    const nextStops=Array.from(page.querySelectorAll("[data-stop]"));
+    if(!nextStops.length)return;
+    pause();
+    sizes.disconnect();
+    exploring=page.dataset.tour==="projects";
+    for(const group of groups)group.visible=false;
+    stops=nextStops;
+    groups=stops.map(stop=>{
+      const name=stop.dataset.stop;
+      if(!cache.has(name)){
+        const group=new Group();
+        group.name=name;
+        cache.set(name,group);
+        scene.add(group);
+      }
+      return cache.get(name);
+    });
+    projectStops=stops.map(stop=>exploring||stop.dataset.stop==="projects");
+    folios=stops.map(stop=>stop.querySelector(".folio, .sky-copy, .island-copy"));
+    centers=new Float64Array(stops.length);
+    lastMove=null;
+    initialPose=true;
+    offsets=new Float64Array(stops.length);
+    ends=new Float64Array(stops.length);
+    islandY=new Float64Array(stops.length);
+    sizes.observe(container);
+    for(const element of [...stops,...folios])if(element)sizes.observe(element);
+    dirty=true;
+    visible=true;
+    panX=panY=0;
+    try {
+      draw();
+      if(gl?.isContextLost())throw new Error("WebGL lost on route change");
+    }catch(error){
+      cleanup();
+      if(!gl)throw error;
+      onContextLost();
+    }
+  }
   const bounds=new Map();
   function updateBounds(mesh){
-    if(!gl)return;
     if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
     if(!bounds.has(mesh))bounds.set(mesh,new Box3());
     bounds.get(mesh).copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).expandByScalar(.1);
   }
-  function ensureIsland(index){
+  function ensureIsland(index,attributes){
     const group=groups[index];
     if(!group||group.children.length)return;
-    const sceneName=stops[index].dataset.stop;
-    const seed=Array.from(sceneName).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,227);
-    const mesh=island(seed,{compact,lightMesh:!gl,material:trim,sceneName});
+    const hero=group.name==="home";
+    const material=hero?undefined:trim;
+    let mesh;
+    if(attributes){
+      const geometry=new BufferGeometry();
+      for(const [key,{array,itemSize}] of Object.entries(attributes)){
+        geometry.setAttribute(key,new BufferAttribute(array,itemSize));
+      }
+      mesh=new Mesh(geometry,material||new MeshLambertMaterial({vertexColors:true,side:DoubleSide}));
+      mesh.receiveShadow=true;
+    }else{
+      mesh=landscapeMesh(group.name,{compact,lightMesh:!gl,material});
+    }
+    if(hero)setupHero(mesh);
     mesh.castShadow=index===shadowIndex;
     group.add(mesh);
     group.updateMatrixWorld(true);
     updateBounds(mesh);
   }
-  // Prepare neighbours between frames. A jump to a link bypasses the queue.
-  let idle=null;
+
+  // Schedule only one neighbour at a time. Links and fast scrolls can
+  // synchronously fill a missing visible stop without waiting for the worker.
+  let idle=null,worker=null,busy=false,workerFailed=false;
+  function workerFailure(){
+    worker?.terminate();
+    worker=null;
+    busy=false;
+    workerFailed=true;
+    queueIsland();
+  }
   function prefetch(){
     idle=null;
-    if(disposed||!visible||document.hidden)return;
+    if(disposed||!visible||document.hidden||!groups.length)return;
+    if(!far.children.length){
+      const distant=island(71,{compact:true,distant:true});
+      far.add(distant);
+      other.add(distant.clone());
+      lastStatic=undefined;
+      request();
+      queueIsland();
+      return;
+    }
     const index=Math.round(progress);
     for(let d=1;d<groups.length;d++){
       for(const i of [index+d,index-d]){
         if(!groups[i]||groups[i].children.length)continue;
-        ensureIsland(i);
-        queueIsland();
+        if(!workerFailed){
+          try{
+            if(!worker){
+              worker=new Worker(new URL("./island.worker.js",import.meta.url));
+              worker.onerror=workerFailure;
+              worker.onmessageerror=workerFailure;
+              worker.onmessage=({data})=>{
+                busy=false;
+                if(disposed)return;
+                const at=groups.findIndex(g=>g.name===data.name);
+                if(at>=0)ensureIsland(at,data.attributes);
+                queueIsland();
+              };
+            }
+            busy=true;
+            worker.postMessage({name:groups[i].name,compact,lightMesh:!gl});
+          }catch{workerFailure();}
+        }else{
+          ensureIsland(i);
+          queueIsland();
+        }
         return;
       }
     }
   }
   function queueIsland(){
-    if(idle!==null||groups.every(g=>g.children.length))return;
-    idle=window.requestIdleCallback ? window.requestIdleCallback(prefetch,{timeout:350}) : setTimeout(prefetch,75);
+    if(disposed||busy||idle!==null||(far.children.length&&groups.every(g=>g.children.length)))return;
+    idle=window.requestIdleCallback ? window.requestIdleCallback(prefetch,{timeout:350}) : requestAnimationFrame(prefetch);
   }
-  const far=island(71,{compact:true,distant:true});
-  const other=far.clone();
+  const far=new Group(),other=new Group();
   other.rotation.y=2.2;
   sky.add(far,other);
-  if(signal.aborted)return;
-  const {layers:banks,update:updateBanks,material:cloudMaterial,finishClouds}=await clouds(sky,compact,!!gl,yieldTask,atlas);
+  const {layers:banks,update:updateBanks,material:cloudMaterial,finishClouds}=clouds(sky,compact,!!gl,yieldTask,atlas);
   if(gl && gl.isContextLost())throw new Error("WebGL lost during setup");
   const renderer=gl?new WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}):null;
   if(renderer){
@@ -136,57 +212,39 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   }
 
   const frustum=new Frustum(),projection=new Matrix4();
-  let width,height,centerX,centerY,distance,vertical,viewCenter;
+  let width,height,centerX,centerY,distance,vertical,viewCenter,viewX,header;
   let pixelRatio=devicePixelRatio;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   let frame=0,visible=true,disposed=false,dirty=true,progress=0;
   let portrait=false, shadowIndex=-1;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>x*x*(3-2*x);
-  const folios=stops.map(stop=>stop.querySelector(".folio"));
-  const scales=groups.map(group=>group.scale.x);
-  const offsets=new Float64Array(stops.length);
-  const ends=new Float64Array(stops.length);
-  const islandY=new Float64Array(stops.length);
-  const mobileCenter=.265;
+  let mobileCenter;
   let birdLine=.6;
   let layoutDirty=true;
   function measure(){
     const scroll=window.scrollY;
-    // Measure only on layout changes. On wide screens align to the copy's
-    // midpoint, on stacked layouts to the gap immediately above the heading.
-    for(let i=exploring?0:1;i<stops.length;i++){
-      // A destination occupies one screen. Its label can wrap without moving the island.
-      if(projectStops[i]){
-        const panel=stops[i].getBoundingClientRect();
-        offsets[i]=scroll+panel.top;
-        ends[i]=offsets[i]+Math.max(0,panel.height-height);
-        continue;
+    // A stop begins at exactly the same scroll offset as its native link.
+    // Hold long articles until the last lines enter the usable viewport.
+    const limit=Math.max(0,document.documentElement.scrollHeight-height);
+    for(let i=0;i<stops.length;i++){
+      const panel=stops[i].getBoundingClientRect();
+      const copy=folios[i].getBoundingClientRect();
+      centers[i]=portrait ? .5 : Math.max(.728,(1+copy.right/width)/2);
+      offsets[i]=Math.min(limit,Math.max(0,Math.round(scroll+panel.top-header)));
+      const bottom=projectStops[i]?panel.bottom:copy.bottom;
+      ends[i]=Math.max(offsets[i],scroll+bottom-height*(projectStops[i]?1:.83));
+      if(i){
+        // Preserve a nonzero transition even at high zoom or near the footer.
+        ends[i-1]=Math.min(ends[i-1],offsets[i]-.32*height);
       }
-      const box=folios[i].getBoundingClientRect();
-      if(stops[i].dataset.stop==="education"){
-        offsets[i]=scroll+stops[i].getBoundingClientRect().top;
-        ends[i]=Math.max(offsets[i],scroll+box.bottom-height*.76);
-        continue;
-      }
-      const gap=box.top-stops[i].getBoundingClientRect().top;
-      const anchor=portrait ? box.top-gap/2 : box.top+box.height/2;
-      const center=portrait ? mobileCenter : centerY;
-      const hold=portrait ? 0 : Math.max(0,box.height-height*.72)/2;
-      offsets[i]=scroll+anchor-height*center-hold;
-      // On tall displays the end of the document can arrive before the camera
-      // reaches the lighthouse. Make its final position reachable in that case.
-      if(stops[i].dataset.stop==="contact"){
-        offsets[i]=Math.min(offsets[i],document.documentElement.scrollHeight-height);
-      }
-      ends[i]=offsets[i]+2*hold;
     }
     // On short phones let the profile clear the island before the first pan.
     if(!exploring){
       const profile=stops[0].querySelector(".sky-copy");
       const profileEnd=portrait&&profile?profile.getBoundingClientRect().bottom+scroll:0;
       birdLine=Math.max(.61,(profileEnd+76)/height);
-      ends[0]=Math.max(0,profileEnd-height*.52);
+      ends[0]=Math.min(Math.max(0,profileEnd-height*.52),offsets[1]-.32*height);
     }
     // Translate CSS pixels into world units at the island plane. Keep long
     // desktop articles stationary through their middle, including open details.
@@ -199,11 +257,10 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
         const spacing=offsets[i]-ends[i-1]-pan;
         // A phone's browser bars can retract while the CSS layout uses svh.
         const minimum=pan ? Math.min(.425*height,.74*width+36)
-          : !portrait&&stops[i].dataset.stop==="contact" ? 1.06*height : 0;
-        islandY[i]=islandY[i-1]-(minimum ? Math.max(spacing,minimum) : spacing)*units;
+          : portrait ? .55*height : .98*height;
+        islandY[i]=islandY[i-1]-Math.max(spacing,minimum)*units;
       }
       group.position.y=islandY[i];
-      if(!renderer)return;
       group.updateMatrixWorld(true);
       for(const mesh of group.children){
         updateBounds(mesh);
@@ -233,7 +290,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     request();
   }
   function point(event){
-    if(motion.matches||portrait||!finePointer.matches||event.pointerType==="touch"||progress>=.8)return;
+    if(exploring||motion.matches||portrait||!finePointer.matches||event.pointerType==="touch"||progress>=.8)return;
     targetX=2*clamp(event.clientX/width)-1;
     targetY=2*clamp(event.clientY/height)-1;
   }
@@ -273,7 +330,9 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     camera.position.y+=dy;
     const projectWeight=Number(projectStops[from])*(1-fraction)+Number(projectStops[Math.ceil(t)])*fraction;
     const cy=portrait?centerY+(mobileCenter-centerY)*shift+.083*projectWeight:centerY;
-    if(cy!==viewCenter){
+    centerX=centers[from]+(centers[Math.ceil(t)]-centers[from])*smooth(fraction);
+    if(cy!==viewCenter||centerX!==viewX){
+      viewX=centerX;
       viewCenter=cy;
       camera.setViewOffset(width,height,(.5-centerX)*width,(.5-cy)*height,width,height);
     }
@@ -289,16 +348,16 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     fly?.(travel,width,height,centerX,cy,distance,vertical,portrait,shift,seconds,weight,birdLine);
     if(renderer){
       updateBanks(camera,travel,seconds,weight,px);
-      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }else{
       for(const layer of banks)layer.mesh.position.x=layer.origin+.18*Math.sin(layer.distance);
     }
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(let i=0;i<groups.length;i++){
       const group=groups[i];
       // Keep both neighbours eligible past the screen edge. Padded bounds
       // decide when individual pieces have actually left the camera frustum.
-      group.visible=renderer&&!motion.matches ? Math.abs(t-i)<1.5 : i===index;
-      if(renderer && group.visible){
+      group.visible=Math.abs(t-i)<1.5;
+      if(group.visible){
         for(const mesh of group.children){
           mesh.visible=i===index||frustum.intersectsBox(bounds.get(mesh));
         }
@@ -322,22 +381,29 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     height=container.clientHeight;
     if(!width||!height)return;
     portrait=getComputedStyle(container).getPropertyValue("--stacked").trim()==="1";
-    centerX=portrait ? .5 : .728;
-    centerY=portrait ? .765 : .51;
+    header=parseFloat(getComputedStyle(container).getPropertyValue("--nav-height"));
+    const aspect=width/height;
+    centerY=portrait ? .765 : .5+header/(2*height);
+    mobileCenter=.19+header/height;
+    camera.aspect=aspect;
+    camera.updateProjectionMatrix();
     if(!exploring)groups[0].scale.setScalar(portrait ? .82 : 1);
     groups.forEach((group,i)=>{
-      if(exploring||i>0)group.scale.setScalar(scales[i]*(portrait ? (projectStops[i] ? .91 : .80) : 1));
+      if(exploring||i>0)group.scale.setScalar(.91*(portrait ? (projectStops[i] ? .91 : .80) : 1));
     });
-    vertical=portrait?Math.max(14.2,7.2*height/width):Math.max(8.75,13.25*height/width);
+    vertical=portrait ? Math.max(14.2,7.2/aspect)
+      : Math.max(8.1*height/Math.max(height-header,height*.65),14/aspect);
     distance=vertical/(2*Math.tan(Math.PI/10));
     viewCenter=undefined;
     scene.fog.density=.199/distance;
     measure();
     sky.position.set(0,0,0);
-    pose(0);
+    // Lay out the sky against a fixed reference, without moving the live camera.
+    const origin=new Vector3(0,distance*(exploring ? .273 : .17),distance);
+    const rotation=new Matrix4().lookAt(origin,new Vector3(0,.17,0),camera.up);
     function place(obj,x,y,depth){
-      const point=new Vector3((x-centerX)*width/height*vertical,(centerY-y)*vertical,-distance);
-      obj.position.copy(point.multiplyScalar(depth/distance).applyQuaternion(camera.quaternion).add(camera.position));
+      const point=new Vector3((x-centers[0])*width/height*vertical,(centerY-y)*vertical,-distance);
+      obj.position.copy(point.multiplyScalar(depth/distance).applyMatrix4(rotation).add(origin));
     }
     for(const layer of banks){
       const {mesh,x,y,width:span,distance:depth}=layer;
@@ -345,7 +411,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       place(mesh,x,y,z);
       layer.origin=mesh.position.x;
       layer.baseY=mesh.position.y;
-      mesh.quaternion.copy(camera.quaternion);
+      mesh.quaternion.setFromRotationMatrix(rotation);
       const scale=span*vertical*Math.max(.82,width/height)*z/distance;
       mesh.scale.set(scale,scale*.88,1);
     }
@@ -354,7 +420,8 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     far.scale.setScalar(.52);
     other.scale.setScalar(.62);
     const small=compact||width<800;
-    const ratio=Math.min(devicePixelRatio,!gl?1:small?1.25:1.6,Math.sqrt((small?1250000:2300000)/(width*height)));
+    const ratio=Math.min(window.devicePixelRatio,1.5,!gl?1:small?1.25:1.5,
+      Math.sqrt((small?1250000:2300000)/(width*height)));
     if(renderer){
       renderer.setDrawingBufferSize(width,height,ratio);
     }else{
@@ -392,10 +459,26 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(cloudMaterial)cloudMaterial.color.lerpColors(white,cloudShade,level);
     return true;
   }
-  let lastOrbit,lastStatic,lastTravel;
+  let lastOrbit,lastStatic,lastTravel,lastMove=null,initialPose=true;
+  // Dampen the common parameter of both position and lookAt. Keeping them
+  // on the same curve avoids cutting corners when crossing several stops.
+  function follow(path,now){
+    // The software painter already follows every native scroll frame.
+    // Avoid repeated subpixel rasterizations once movement is imperceptible.
+    const tolerance=renderer ? .0005 : 1/height;
+    if(initialPose||motion.matches||Math.abs(path-progress)<tolerance){
+      initialPose=false;
+      lastMove=null;
+      return path;
+    }
+    const dt=lastMove===null?1/60:Math.min(.05,Math.max(0,now-lastMove)/1000);
+    lastMove=now;
+    request();
+    return progress+(path-progress)*(1-Math.exp(-18*dt));
+  }
   function draw(now=performance.now()) {
     frame=0;
-    if(!visible||document.hidden||disposed)return;
+    if(!groups.length||!visible||document.hidden||disposed)return;
     const changed=dirty;
     if(changed){ resize(); dirty=false; }
     const staticView=motion.matches||!renderer;
@@ -404,7 +487,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(layoutDirty)measure();
     const scroll=Math.max(0,window.scrollY);
     const path=position(scroll);
-    const next=staticView?Math.round(path):path;
+    const next=follow(path,now);
     const orbit=staticView||exploring?0:smooth(clamp((scroll-offsets[0])/height))*Math.max(0,1-next);
     const travel=staticView?0:Math.max(0,scroll)/height;
     const weight=staticView||exploring?0:1-smooth(clamp(next/.8));
@@ -441,8 +524,11 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     lastStatic=staticView;
     progress=next;
     lastTravel=travel;
-    ensureIsland(Math.floor(progress));
-    ensureIsland(Math.ceil(progress));
+    ensureIsland(Math.round(progress));
+    if(!changed && !remeasured){
+      ensureIsland(Math.floor(progress));
+      ensureIsland(Math.ceil(progress));
+    }
     pose(progress,orbit,travel,weight);
     queueIsland();
     sun.intensity=3.4-2.29*night.value+weight*.055*Math.sin(seconds*.57);
@@ -482,16 +568,17 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     event.preventDefault();
     cleanup();
     if(signal.aborted)return;
-    createWorld(container,signal,true).catch(()=>{if(!signal.aborted)container.dataset.unavailable="true";});
+    onContextLost();
   }
   const cloudController=new AbortController();
   function cleanup(){
     if(disposed)return;
     disposed=true;
     cloudController.abort();
+    worker?.terminate();
     if(idle!==null){
       if(window.requestIdleCallback)window.cancelIdleCallback(idle);
-      else clearTimeout(idle);
+      else cancelAnimationFrame(idle);
     }
     observer.disconnect();
     sizes.disconnect();
@@ -507,7 +594,8 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     canvas.removeEventListener("webglcontextlost",lost);
     signal.removeEventListener("abort",cleanup);
     cancelAnimationFrame(frame);
-    const resources=new Set();
+    const resources=new Set([trim]);
+    if(grain)resources.add(grain);
     scene.traverse(obj=>{
       if(obj.isInstancedMesh)obj.dispose();
       if(obj.isMesh||obj.isPoints) {
@@ -529,19 +617,16 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     canvas.addEventListener("webglcontextlost",lost);
     theme.observe(root,{attributes:true,attributeFilter:["data-night"]});
     observer.observe(container);
-    sizes.observe(container);
-    stops.forEach(stop=>sizes.observe(stop));
-    folios.forEach(folio=>{ if(folio)sizes.observe(folio); });
+
     window.addEventListener("scroll",request,{passive:true});
     window.addEventListener("resize",invalidate);
     motion.addEventListener("change",refreshMotion);
-    if(!exploring&&renderer){
+    if(renderer){
       window.addEventListener("pointermove",point,{passive:true});
       document.addEventListener("pointerleave",center);
       window.addEventListener("blur",center);
     }
     document.addEventListener("visibilitychange",resume);
-    draw();
     if(finishClouds){
       finishClouds(cloudController.signal).then(()=>{
         if(disposed)return;
@@ -552,7 +637,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
         if(!disposed)console.warn("Cloud texture unavailable",error);
       });
     }
-    if(gl && gl.isContextLost())throw new Error("WebGL lost during first frame");
+    return {setRoute};
   } catch(error) {
     cleanup();
     throw error;

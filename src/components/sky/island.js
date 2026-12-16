@@ -175,3 +175,9 @@ export function island(seed, {compact=false, distant=false, lightMesh=false, mat
     return mesh;
   }
 }
+
+export function landscapeMesh(sceneName, options) {
+  const seed = sceneName === "home" ? 227 : Array.from(sceneName)
+    .reduce((n,c) => (Math.imul(n,31) + c.charCodeAt(0)) >>> 0, 227);
+  return island(seed, { ...options, sceneName });
+}

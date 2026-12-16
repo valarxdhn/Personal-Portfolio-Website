@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./flight.css";
 import "./chapters.css";
 import "./islands.css";
@@ -5,7 +6,6 @@ import Image from "next/image";
 import { ArrowRight, MapPin, Mail, Github, Linkedin } from "lucide-react";
 
 import { projectsData } from "@/data/projects";
-import SkyScene from "@/components/sky/SkyScene";
 import SectionHeading from "@/components/SectionHeading";
 import SkillCard from "@/components/SkillCard";
 import ResearchCard from "@/components/ResearchCard";
@@ -30,8 +30,7 @@ export default function SinglePagePortfolio() {
   const networks = { GitHub: Github, LinkedIn: Linkedin };
 
   return (
-    <div className="flight">
-      <SkyScene />
+    <div data-tour="home">
       <section id="home" tabIndex={-1} data-stop="home" aria-labelledby="hero-title" className="sky-home">
         <div className="sky-copy">
           <div className="hero-identity">
@@ -86,9 +85,9 @@ export default function SinglePagePortfolio() {
               </li>
             ))}
           </ul>
-          <a className="island-entry" href="/projects">
+          <Link className="island-entry" href="/projects">
             Explore all projects <ArrowRight size={18} aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </section>
 

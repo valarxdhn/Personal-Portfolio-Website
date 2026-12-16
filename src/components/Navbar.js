@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
@@ -89,7 +90,8 @@ export default function Navbar() {
       } else if (bar.hasAttribute("data-hidden")) {
         pivot = position;
       }
-      if (pathname !== "/") return;
+      // A route commit can detach the home controls before scroll cleanup.
+      if (pathname !== "/" || !progress.current || !backToTop.current) return;
       const y = window.scrollY;
       const fraction = Math.max(0, Math.min(1, y / Math.max(1, bottom + 2)));
       progress.current.style.transform = `scaleX(${fraction})`;
@@ -161,18 +163,20 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
+  const NavLink = pathname === "/" ? "a" : Link;
+
   function sectionLinks() {
     return navSections.map(({ id, name, href }) => {
       const current = pathname === "/"
         ? activeSection === id
         : (pathname === "/projects" || pathname.startsWith("/projects/")) && id === "projects";
       return (
-        <a key={id} className="nav-section-link"
+        <NavLink key={id} className="nav-section-link"
           href={pathname === "/" ? href : `/${href}`}
           onClick={handleNavClick}
           aria-current={current ? "location" : undefined}>
           {name}
-        </a>
+        </NavLink>
       );
     });
   }
@@ -182,12 +186,12 @@ export default function Navbar() {
     <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}
       data-hero={pathname === "/" && activeSection === "home" ? "" : undefined}>
       <div className="container">
-        <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}
+        <NavLink className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}
           onClick={handleNavClick} aria-label={personalData.name + " - Home"}>
           <Image src={personalData.logoImage || "/images/portrait.svg"}
             alt="" width={30} height={30} unoptimized={pathname === "/"} priority />
           {pathname !== "/" && <span>{personalData.name}</span>}
-        </a>
+        </NavLink>
         <nav className="desktop-nav" aria-label="Main Navigation">
           {sectionLinks()}
         </nav>

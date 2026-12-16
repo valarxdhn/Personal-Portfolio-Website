@@ -79,8 +79,6 @@
   .bio img { width:4.8rem }
 }
 
-/* Reserve space for the sticky navigation when following links. */
-.flight .chapter { scroll-margin-top:65px }
 .flight .folio :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .flight :is(input,textarea,summary,button,a) { scroll-margin-block:5.5rem 2rem }
 .flight #contact :is(input,textarea) { font:inherit!important; font-size:1rem!important; line-height:1.45!important }
@@ -143,7 +141,7 @@
   opacity:0;
   transition:opacity 100ms ease-out,display 100ms allow-discrete;
 }
-.flight:not(:has(:target:not(#home))) .sky-scene:empty + .sky-home::before {
+.flight:not(:has(:target:not(#home))) .sky-scene:empty ~ [data-tour="home"] > .sky-home::before {
   display:block;
   opacity:1;
 }
@@ -212,7 +210,7 @@
 /* Keep profile information in normal flow so it can wrap at text zoom. */
 .sky-home {
   position:relative;
-  margin-top:-65px;
+  margin-top:calc(-1 * var(--nav-height));
   display:flex;
   align-items:center;
   min-height:100svh;

@@ -28,11 +28,11 @@ export function mineralTexture() {
 
 // Cloud density reaches zero at 73% height. Keep a transparent gutter and
 // put the three procedural maps side by side, at their original texel density.
-export async function clouds(scene,compact,webgl,yieldTask,tiles) {
+export function clouds(scene,compact,webgl,yieldTask,tiles) {
   const size=compact?256:384;
 
   const random=randomSource(250);
-  const maps=[];
+  const surfaces=webgl?[]:seeds.map(()=>surface(size));
   const atlas=webgl?surface(size):null;
   if(atlas){
     atlas.canvas.width=size*3;
@@ -41,22 +41,26 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
   async function paintAtlas(pixelsByTile){
     // A resize or orientation change can invalidate the worker's resolution.
     if(pixelsByTile?.[0]?.length!==size*size*3)pixelsByTile=null;
-    for(const seed of seeds){
-      const ctx=atlas||surface(size);
-      const pixels=pixelsByTile?.[maps.length]??cloudPixels(seed,size,ctx.canvas.height);
-      ctx.putImageData(new ImageData(pixels,size),atlas?maps.length*size:0,0);
-      maps.push(ctx.canvas);
+    for(const [i,seed] of seeds.entries()){
+      const ctx=atlas||surfaces[i];
+      const pixels=pixelsByTile?.[i]??cloudPixels(seed,size,ctx.canvas.height);
+      ctx.putImageData(new ImageData(pixels,size),atlas?i*size:0,0);
+      if(!webgl)textures[i].needsUpdate=true;
       if(!pixelsByTile)await yieldTask();
     }
   }
-  // Keep the 2D fallback synchronous with the first paint. WebGL can upload
-  // the finished atlas later without recompiling the cloud shader.
-  if(!webgl)await paintAtlas(await tiles);
+  // Both renderers can paint terrain before the cloud worker finishes.
+  async function finishClouds(signal){
+    const pixels=await tiles;
+    if(signal.aborted)return;
+    await paintAtlas(pixels);
+    if(webgl&&!signal.aborted)map.needsUpdate=true;
+  }
   const plane=new PlaneGeometry(1,.74).translate(0,.13,0);
   plane.computeBoundingSphere();
   const layers=[];
   const materials=new Map();
-  const textures=webgl?[]:maps.map(image=>new CanvasTexture(image));
+  const textures=surfaces.map(ctx=>new CanvasTexture(ctx.canvas));
   function add(x,y,width,distance,opacity) {
     const tile=layers.length%3;
     let mesh;
@@ -77,7 +81,7 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
   add(.28,1.06,.81,8,.86);
   add(1.14,1.07,.65,7,.94);
   add(.02,.94,.57,6,.9);
-  if(!webgl)return {layers};
+  if(!webgl)return {layers,finishClouds};
   const map=new CanvasTexture(atlas.canvas);
   map.colorSpace=SRGBColorSpace;
   const material=new MeshBasicMaterial({map,transparent:true,depthWrite:false,fog:false});
@@ -131,12 +135,6 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
     batch.count=count;
     batch.instanceMatrix.needsUpdate=true;
     data.needsUpdate=true;
-  }
-  async function finishClouds(signal){
-    const pixels=await tiles;
-    if(signal.aborted)return;
-    await paintAtlas(pixels);
-    if(!signal.aborted)map.needsUpdate=true;
   }
   return {layers,update,material,finishClouds};
 }

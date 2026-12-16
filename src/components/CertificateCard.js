@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 export default function CertificateCard({ certificate }) {
+  const [opened, setOpened] = useState(false);
   const [preview, setPreview] = useState("loading");
   const dialog = useRef(null);
   const trigger = useRef(null);
@@ -17,7 +18,7 @@ export default function CertificateCard({ certificate }) {
       <div className="record-links">
         <button type="button" ref={trigger} aria-haspopup="dialog"
           aria-label={`Preview certificate for ${title}`}
-          onClick={() => dialog.current.showModal()}>Preview</button>
+          onClick={() => { setOpened(true); dialog.current.showModal(); }}>Preview</button>
         <a href={fileUrl} aria-label={`Download ${title} PDF`} download>PDF</a>
         {verificationUrl && <a href={verificationUrl} aria-label={`Verification portal for ${title}`}>Verification portal</a>}
       </div>
@@ -38,9 +39,10 @@ export default function CertificateCard({ certificate }) {
                 ? "Preview unavailable. You can still open the PDF below."
                 : "Loading certificate…"}</p>
             )}
-            <Image src={previewUrl} width={1080} height={800} sizes="90vw"
+            {opened && <Image src={previewUrl} width={1080} height={800}
+              sizes="(max-width: 66rem) calc(94vw - 2rem - 2px), calc(60rem - 2px)"
               alt={`${title} from ${issuer}`}
-              onLoad={() => setPreview("ready")} onError={() => setPreview("error")} />
+              onLoad={() => setPreview("ready")} onError={() => setPreview("error")} />}
           </div>
           <a href={fileUrl}>Open certificate (PDF)</a>
         </div>

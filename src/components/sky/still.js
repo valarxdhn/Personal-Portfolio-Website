@@ -1,9 +1,11 @@
 import { Color, Vector3, Matrix4 } from "three";
 
-// Reuse one projection workspace for this canvas. Only the active chapter is
-// projected. Retaining full-resolution bitmaps for all stops would cost much more memory.
+// Project only the visible terrain into one reusable workspace, including
+// both sides of a transition without storing per-stop bitmaps.
 export function createStill(canvas,scene,camera) {
-  const context=canvas.getContext("2d");
+  // Prefer a CPU-backed canvas for the software fallback. Thousands of
+  // small triangle strokes otherwise queue up on software GPU drivers.
+  const context=canvas.getContext("2d",{willReadFrequently:true});
   const view=new Matrix4(), transform=new Matrix4();
   const light=new Vector3(-5,7,3).normalize();
   const tint=new Color(),color=new Color(),warm=new Color(0xffe4b6);

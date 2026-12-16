@@ -13,13 +13,26 @@ export default function EducationTimeline() {
   useEffect(() => {
     const element = timeline.current;
     const items = Array.from(element.querySelectorAll("li"));
-    let frame, last;
-    function update() {
+    let frame, last, holdUntil = 0;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function update(now = performance.now()) {
       frame = 0;
       const positions = items.map(item => item.getBoundingClientRect().top);
-      const line = window.innerHeight * .47;
+      const header = parseFloat(getComputedStyle(element).getPropertyValue("--nav-height"));
+      const line = header + (window.innerHeight - header) * .35;
       const next = positions.findIndex(top => top > line);
-      const index = next === -1 ? items.length - 1 : Math.max(0, next - 1);
+      let index = next === -1 ? items.length - 1 : Math.max(0, next - 1);
+      // A long wheel step can cross both boundaries in one frame. Give
+      // the intermediate label a paint in either direction while in view.
+      const inView = positions[0] < window.innerHeight && items.at(-1).getBoundingClientRect().bottom > 0;
+      if (inView && last !== undefined && index !== last && !reduced.matches) {
+        if (now < holdUntil) return schedule();
+        if (Math.abs(index - last) > 1) {
+          index = last + Math.sign(index - last);
+          holdUntil = now + 120;
+          schedule();
+        }
+      }
       if (index !== last) {
         last = index;
         setActive(index);

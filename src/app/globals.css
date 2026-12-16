@@ -398,6 +398,7 @@ img {
   .study { padding-block:.8rem; }
 }
 /* A single navigation breakpoint keeps the drawer and desktop links in sync. */
+:root { --nav-height:65px }
 .sky-nav {
   position:sticky;
   top:0;
@@ -415,7 +416,7 @@ img {
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  height:64px;
+  height:calc(var(--nav-height) - 1px);
 }
 .sky-nav .nav-brand {
   margin-right:auto;
@@ -557,7 +558,7 @@ body:has(#resume-request:focus-within) .back-to-top { visibility:hidden }
 }
 
 /* Native fragment navigation clears the sticky header once. */
-section[id], #achievements, #content { scroll-margin-top:65px; }
+section[id], [data-stop], #achievements, #content { scroll-margin-top:var(--nav-height); }
 .about-bio-grid, .contact-columns, .skill-columns {
   display:grid;
   gap:clamp(1.5rem,4vw,3rem);

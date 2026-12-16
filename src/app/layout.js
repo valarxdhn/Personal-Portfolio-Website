@@ -1,4 +1,5 @@
 import "./globals.css";
+import SkyScene from "@/components/sky/SkyScene";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
@@ -55,7 +56,7 @@ export default function RootLayout({ children }) {
 
         <Navbar />
         <main id="content" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-          {children}
+          <SkyScene>{children}</SkyScene>
         </main>
         <Footer />
       </body>

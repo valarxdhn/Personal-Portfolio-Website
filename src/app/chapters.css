@@ -20,7 +20,6 @@
 .flight #education {
   align-items:flex-start;
   padding-block:23svh 9svh;
-  scroll-margin-top:0;
 }
 #education .folio { width:min(50vw,740px) }
 .education-timeline {
@@ -38,10 +37,10 @@
 .education-stage .chapter-index { max-width:12rem; gap:.9rem }
 .education-stops { list-style:none }
 .education-stops li {
-  position:relative; min-height:34svh; padding:0 0 3rem clamp(1.25rem,2.1vw,2rem);
+  position:relative; min-height:max(18rem,48svh); padding:0 0 3rem clamp(1.25rem,2.1vw,2rem);
   border-left:1px solid var(--border); padding-top:.1rem;
 }
-.education-stops li:last-child { min-height:0; border-left-color:transparent; padding-bottom:1.4rem }
+.education-stops li:last-child { border-left-color:transparent; padding-bottom:1.4rem }
 .education-stops li::before {
   content:""; position:absolute; left:-6px; top:.55rem; width:11px; height:11px;
   border-radius:50%; background:var(--bg-primary); border:2px solid var(--accent);
@@ -68,7 +67,7 @@
   .education-timeline { display:block }
   .education-index {
     display:flex; align-items:center; justify-content:space-between; gap:1rem;
-    top:65px; padding:.8rem 0 1.2rem; margin-bottom:1rem; z-index:1;
+    top:var(--nav-height); padding:.8rem 0 1.2rem; margin-bottom:1rem; z-index:1;
     background:linear-gradient(var(--mist,#eff8fb) 90%,transparent);
     transition:top 200ms cubic-bezier(.22,.7,.3,1);
   }
@@ -76,7 +75,7 @@
   .education-stage { min-width:32%; text-align:right }
   .education-stage > span { font-size:2rem; margin:0 0 .28em }
   .education-stage .chapter-index { font-size:.68rem; gap:.5rem }
-  .education-stops li { min-height:27svh; padding-bottom:2.25rem; margin-left:.45rem }
+  .education-stops li { min-height:max(15rem,40svh); padding-bottom:2.25rem; margin-left:.45rem }
   .education-stops h3 { font-size:clamp(1.55rem,6.6vw,2.15rem) }
   #education .credentials { margin-top:1rem }
 }

@@ -30,8 +30,7 @@
   .featured-work strong { font-size:1.04rem }
   .featured-work span span { font-size:.9rem }
 }
-#projects.island-landing { scroll-margin-top:32px }
-.project-islands { margin-top:-65px }
+.project-islands { margin-top:calc(-1 * var(--nav-height)) }
 .islands-title {
   position:absolute; width:1px; height:1px; padding:0; overflow:hidden;
   clip-path:inset(50%); white-space:nowrap;
@@ -45,7 +44,6 @@
   align-items:flex-start;
   min-height:100svh;
   padding:6rem var(--gutter) 6rem;
-  scroll-margin-top:0;
   isolation:isolate;
 }
 .island-landing::before {
@@ -93,6 +91,8 @@
   width:min(36vw,62svh); height:66svh;
   transform:translate(-50%,-50%); border-radius:50%;
 }
+/* Leave the next/previous controls visible after an anchor scroll. */
+.project-islands .island-landing:not(:first-of-type) { min-height:calc(100svh - var(--nav-height)) }
 .island-nav {
   position:absolute; left:var(--gutter); right:var(--gutter);
   bottom:max(4svh,1.35rem,env(safe-area-inset-bottom));
