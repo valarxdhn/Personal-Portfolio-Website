@@ -7,11 +7,15 @@ const nextConfig = {
   },
   // Send a Location header even when the browser has JavaScript disabled.
   async redirects() {
-    return ["about", "experience", "skills", "achievements", "contact"].map(route => ({
+    const sections = ["about", "experience", "skills", "achievements", "contact"].map(route => ({
       source: "/" + route,
       destination: "/#" + (route === "experience" ? "education" : route),
       permanent: false,
     }));
+    return [
+      ...sections,
+      { source: "/projects/dynamic-train-eta", destination: "/projects", permanent: false },
+    ];
   },
   images: {
     // Include actual logo and portrait widths at standard and high pixel densities.

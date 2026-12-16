@@ -8,6 +8,10 @@ export default function ProjectCard({ project, previous, next }) {
       aria-labelledby={`name-${slug}`}>
       <div className="island-copy">
         <h2 id={`name-${slug}`} data-long={name.length > 22 ? "" : undefined}>{name}</h2>
+        <p className="island-summary">{project.highlight}</p>
+        <ul className="island-stack" aria-label="Technologies">
+          {project.technologies.slice(0, 3).map(tech => <li key={tech}>{tech}</li>)}
+        </ul>
         <a href={`/projects/${slug}`} className="island-entry" aria-label={`View details for ${name}`}>
           View details <ArrowRight size={18} aria-hidden="true" />
         </a>

@@ -1,7 +1,8 @@
-export const projectsData = [
+const projects = [
   {
     "id": "ecogene-watch",
     "slug": "ecogene-watch",
+    "featured": true,
     "highlight": "Map water quality in Karnataka.",
     "preview": "EcoGene Watch homepage with Karnataka water information and local search",
     "title": "EcoGene Watch",
@@ -29,6 +30,7 @@ export const projectsData = [
   {
     "id": "skillgraph",
     "slug": "skillgraph",
+    "featured": true,
     "highlight": "Step through algorithms in JavaScript.",
     "preview": "SkillGraph concept atlas and its interactive computer science learning interface",
     "title": "SkillGraph",
@@ -55,6 +57,7 @@ export const projectsData = [
   {
     "id": "sustainable-bharat",
     "slug": "sustainable-bharat",
+    "featured": true,
     "highlight": "Compare sample sustainability scores.",
     "title": "Sustainable Bharat Supplier Intelligence",
     "shortTitle": "Sustainable Bharat",
@@ -79,6 +82,7 @@ export const projectsData = [
   {
     "id": "mithya-ai",
     "slug": "mithya-ai",
+    "highlight": "Stream replies from multiple AI providers.",
     "title": "Mithya AI",
     "shortTitle": "Mithya AI",
     "status": "Personal development project",
@@ -102,6 +106,7 @@ export const projectsData = [
   },
   {
     "id": "dynamic-train-eta",
+    "draft": true,
     "slug": "dynamic-train-eta",
     "title": "Dynamic Train ETA – Delay Prediction & Tracking",
     "shortTitle": "Dynamic Train ETA",
@@ -120,6 +125,7 @@ export const projectsData = [
   {
     "id": "campusloop",
     "slug": "campusloop",
+    "highlight": "Try event registration in a local prototype.",
     "title": "CampusLoop – Campus Event & Activity Hub",
     "shortTitle": "CampusLoop",
     "status": "Student application",
@@ -135,3 +141,5 @@ export const projectsData = [
     "demoUrl": null
   }
 ];
+
+export const projectsData = projects.filter(project => !project.draft);

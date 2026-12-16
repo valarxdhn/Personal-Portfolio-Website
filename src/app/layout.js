@@ -14,7 +14,6 @@ export const metadata = {
     "Sahyadri College",
     "Aspiring Software Developer",
     "EcoGene Watch", "SkillGraph", "Mithya AI", "Sustainable Bharat",
-    "Dynamic Train ETA",
     "CampusLoop",
     "IJIRT Research",
     "Mangalore",

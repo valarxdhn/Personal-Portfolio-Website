@@ -15,8 +15,7 @@ export default function CopyEmail({ email }) {
       setStatus("copied");
       timer.current = setTimeout(() => setStatus("idle"), 2400);
     } catch {
-      setStatus("mail");
-      window.location.href = "mailto:" + email;
+      setStatus("manual");
     }
   }
 
@@ -24,13 +23,14 @@ export default function CopyEmail({ email }) {
   const Icon = copied ? Check : Copy;
   return (
     <>
+      <a href={"mailto:" + email}>{email}</a>
       <button type="button" onClick={copy}>
         <Icon size={17} aria-hidden="true" />
         <span role="status">{copied ? "Copied" : "Copy email"}</span>
       </button>
-      {status === "mail" && (
+      {status === "manual" && (
         <span role="status" className="contact-fallback">
-          Copy unavailable. Email <a href={"mailto:" + email}>{email}</a>
+          Select the email address above to copy it manually.
         </span>
       )}
     </>

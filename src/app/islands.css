@@ -66,6 +66,12 @@
 }
 #projects .island-copy h2 { font-size:clamp(4.3rem,7.6vw,8rem) }
 .island-copy h2[data-long] { font-size:clamp(2.35rem,4.75vw,5.3rem) }
+.island-summary { color:var(--text-secondary); font-size:clamp(1rem,1.4vw,1.25rem); line-height:1.45 }
+.island-stack {
+  display:flex; flex-wrap:wrap; gap:.3rem .85rem; list-style:none;
+  margin:.65rem 0 1.45rem; padding:0; font-size:.92rem; font-weight:600; color:var(--accent);
+}
+.island-stack li+li::before { content:"·"; margin-right:.85rem }
 .island-entry {
   min-height:48px;
   padding:.72rem 1.5rem;
@@ -78,7 +84,7 @@
   background:var(--action);
   color:var(--text-inverse);
 }
-.island-entry:is(:hover,:focus-visible) { background:var(--accent) }
+.island-entry:is(:hover,:focus-visible) { background:var(--accent); color:var(--text-inverse) }
 .island-landing a:focus-visible { outline:3px solid var(--text-primary); outline-offset:5px }
 .island-landing:focus { outline:none }
 /* The landmark and its text button are a single keyboard stop. */
@@ -114,22 +120,25 @@
 @media(max-width:759px),(max-aspect-ratio:116/100) {
   .island-landing {
     --gutter:6vw;
-    padding-block:57svh 7rem;
+    padding-block:49svh 6rem;
     align-items:center;
     justify-content:flex-start;
     text-align:center;
   }
   .island-landing::before {
     inset:0 0 -6svh;
-    background:linear-gradient(transparent 43%,var(--mist,#eff8fb) 54%,var(--mist,#eff8fb) 91%, transparent);
+    background:linear-gradient(transparent 37svh,var(--mist,#eff8fb) 48svh,var(--mist,#eff8fb) calc(100% - 6svh), transparent);
     mask-image:none;
   }
   .island-copy { width:min(100%,39rem) }
+  .island-stack { justify-content:center; font-size:.84rem; margin:.5rem 0 1rem; gap:.25rem .5rem }
+  .island-stack li+li::before { margin-right:.5rem }
+  .island-summary { font-size:.96rem }
   .island-copy h2, #projects .island-copy h2 { margin:0 0 .38em; font-size:clamp(2.6rem,11.4vw,4.75rem); letter-spacing:-.046em }
   #projects .island-copy h2 { font-size:clamp(3.5rem,15.2vw,5.5rem) }
   .island-copy h2[data-long] { font-size:clamp(1.85rem,8.2vw,3.6rem) }
   .island-entry { font-size:.95rem; padding-inline:1.3rem }
-  .island-entry::after { left:50%; top:34.8svh; width:min(74vw,46svh); height:38svh }
+  .island-entry::after { left:50%; top:28svh; width:min(74vw,46svh); height:34svh }
   .island-nav { bottom:max(1.3rem,env(safe-area-inset-bottom)) }
   .island-nav a { font-size:.85rem; gap:.34rem }
 }

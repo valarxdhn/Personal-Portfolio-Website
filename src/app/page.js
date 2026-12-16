@@ -74,7 +74,7 @@ export default function SinglePagePortfolio() {
         <div className="island-copy">
           <h2 id="project-hub">Projects</h2>
           <ul className="featured-work">
-            {projectsData.filter(project => project.highlight).map(project => (
+            {projectsData.filter(project => project.featured).map(project => (
               <li key={project.slug}>
                 <a href={`/projects/${project.slug}`}>
                   <span>

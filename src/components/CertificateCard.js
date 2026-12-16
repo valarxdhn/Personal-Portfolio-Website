@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 
 export default function CertificateCard({ certificate }) {
+  const [preview, setPreview] = useState("loading");
   const dialog = useRef(null);
   const trigger = useRef(null);
   const { title, issuer, issueDate, credentialId, previewUrl, fileUrl, verificationUrl } = certificate;
@@ -31,7 +32,16 @@ export default function CertificateCard({ certificate }) {
             <button type="button" className="btn btn-secondary"
               onClick={() => dialog.current.close()}>Close</button>
           </div>
-          <Image src={previewUrl} width={1080} height={800} sizes="90vw" alt={`${title} from ${issuer}`} />
+          <div className="certificate-preview" data-preview={preview}>
+            {preview !== "ready" && (
+              <p role="status">{preview === "error"
+                ? "Preview unavailable. You can still open the PDF below."
+                : "Loading certificate…"}</p>
+            )}
+            <Image src={previewUrl} width={1080} height={800} sizes="90vw"
+              alt={`${title} from ${issuer}`}
+              onLoad={() => setPreview("ready")} onError={() => setPreview("error")} />
+          </div>
           <a href={fileUrl}>Open certificate (PDF)</a>
         </div>
       </dialog>

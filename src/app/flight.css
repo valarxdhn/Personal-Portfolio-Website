@@ -15,8 +15,8 @@
   position:relative;
   display:flex;
   align-items:center;
-  min-height:100svh;
-  padding:clamp(6rem,13svh,12rem) 0 10svh max(6vw,(100vw - 1370px)/2);
+  min-height:88svh;
+  padding:clamp(5rem,10svh,10rem) 0 7svh max(6vw,(100vw - 1370px)/2);
 }
 .flight #about,.flight #skills,.flight #research { background:transparent }
 .folio {
@@ -92,6 +92,11 @@
 .flight .study { height:auto }
 .flight .study h3 { font-weight:600 }
 .flight .credential dialog img { height:auto }
+.certificate-preview { display:grid; place-items:center; background:var(--bg-primary) }
+.certificate-preview > * { grid-area:1 / 1 }
+.certificate-preview p { text-align:center; padding:1rem }
+.certificate-preview:not([data-preview="ready"]) img { opacity:0 }
+.certificate-preview[data-preview="error"] img { display:none }
 @media (max-width:759px),(max-aspect-ratio:116/100) {
   .flight .folio .section-title { letter-spacing:-.041em }
   .flight .dialog-heading { gap:.5rem; align-items:flex-start }
@@ -102,18 +107,6 @@
 .contact-result>svg { flex:none; margin-top:.18rem }
 .contact-result a { overflow-wrap:anywhere; color:var(--accent); text-decoration:underline }
 .flight #contact .contact-note { color:var(--text-muted); font-size:.875rem }
-
-/* Leave the return control a clear edge on narrow screens. */
-@media (max-width:759px) {
-  .flight :is(#skills,#research,#contact) {
-    --return-gutter:max(6vw,56px);
-    padding-right:var(--return-gutter);
-  }
-  .flight :is(#skills,#research,#contact) .folio::before {
-    left:-6vw;
-    right:calc(-1 * var(--return-gutter));
-  }
-}
 
 /* A static mist layer is visible even before the lazy scene module arrives. */
 .sky-scene:empty::before {
@@ -139,7 +132,7 @@
     radial-gradient(circle calc(var(--radius)*3.6) at var(--moon-x) var(--moon-y),
       #bbdff54d, #bbdff510 57%, transparent),
     url("/images/night-stars.svg") repeat,
-    linear-gradient(#071828,#10334a 49%,#326b9c 85%,#203e52);
+    linear-gradient(#071828,#0d2b41 40%,#173e59 66%,#214b68 85%,#203e52);
   opacity:0;
 }
 .flight .sky-scene canvas { z-index:1 }
@@ -158,12 +151,13 @@
   display:flex; flex-wrap:wrap; align-items:center; gap:.25rem 1.25rem;
 }
 .contact-meta p { margin:0 }
+.contact-meta > a { color:var(--accent); font-weight:500; padding-block:.45rem }
 .contact-meta button {
   display:inline-flex; align-items:center; gap:.45rem; min-height:44px;
   background:none; border:none; padding:0; cursor:pointer;
   font:inherit; font-size:.94rem; font-weight:600; color:var(--accent);
 }
-.contact-meta button:hover,.contact-fallback a { text-decoration:underline; text-underline-offset:4px }
+.contact-meta button:hover { text-decoration:underline; text-underline-offset:4px }
 .contact-fallback { flex-basis:100%; color:var(--text-secondary); font-size:.9rem }
 
 /* Keep profile information in normal flow so it can wrap at text zoom. */
@@ -230,6 +224,10 @@
     content:""; position:absolute; inset:-9rem calc(50% - 50vw) -2.25rem; z-index:-1;
     background:linear-gradient(var(--bg-primary) 22%,color-mix(in srgb,var(--bg-primary) 93%,transparent) calc(100% - 2.5rem),transparent);
     pointer-events:none;
+  }
+  [data-night] .sky-copy::before {
+    bottom:-5rem;
+    background:linear-gradient(var(--bg-primary) 26%,#0b2235ed calc(100% - 6rem),#0b22357a calc(100% - 3rem),transparent);
   }
   .hero-identity { flex-direction:column; gap:14px }
   .hero-identity h1 { font-size:clamp(3.2rem,16.5vw,5.25rem) }
