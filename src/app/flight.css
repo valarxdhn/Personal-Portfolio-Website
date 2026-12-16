@@ -108,6 +108,45 @@
 .contact-result a { overflow-wrap:anywhere; color:var(--accent); text-decoration:underline }
 .flight #contact .contact-note { color:var(--text-muted); font-size:.875rem }
 
+/* Mirror the hero camera's 6.8-unit crop until the renderer adds its canvas.
+   Anchor the still to the hero so it scrolls away even before hydration. */
+.sky-home {
+  --island-still:url("/images/hero-day.webp");
+  --still-size:min(51.32%,77.71dvh);
+  --still-x:72.8%;
+  --still-y:51dvh;
+}
+[data-night] .sky-home { --island-still:url("/images/hero-night.webp") }
+@media (max-width:799px) {
+  .sky-home { --island-still:url("/images/hero-day-small.webp") }
+  [data-night] .sky-home { --island-still:url("/images/hero-night-small.webp") }
+}
+@media (max-width:759px),(max-aspect-ratio:116/100) {
+  .sky-home {
+    --still-size:min(77.44%,39.27dvh);
+    --still-x:50%;
+    --still-y:76.5dvh;
+  }
+}
+.flight:not(:has(:target:not(#home))) .sky-home::before {
+  content:"";
+  display:none;
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  left:var(--still-x);
+  top:var(--still-y);
+  width:var(--still-size);
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  background:var(--island-still) center/contain no-repeat;
+  opacity:0;
+  transition:opacity 100ms ease-out,display 100ms allow-discrete;
+}
+.flight:not(:has(:target:not(#home))) .sky-scene:empty + .sky-home::before {
+  display:block;
+  opacity:1;
+}
 /* A static mist layer is visible even before the lazy scene module arrives. */
 .sky-scene:empty::before {
   content:""; position:absolute; inset:0;
