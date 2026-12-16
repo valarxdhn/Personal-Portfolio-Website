@@ -1,7 +1,7 @@
 /* Direct links share the existing island with the full project tour. */
 .featured-work {
   list-style:none;
-  width:min(100%, 31rem);
+  width:min(93%, 31rem);
   margin:0 0 1.65rem;
   padding:0;
 }
@@ -25,7 +25,7 @@
     background:linear-gradient(transparent 36svh,var(--mist,#eff8fb) 47svh,var(--mist,#eff8fb) calc(100% - 6svh),transparent);
   }
   #projects .island-entry::after { top:28svh; height:34svh }
-  .featured-work { margin:0 auto 1.25rem }
+  .featured-work { width:min(100%,31rem); margin:0 auto 1.25rem }
   .featured-work a { padding:.72rem 0 }
   .featured-work strong { font-size:1.04rem }
   .featured-work span span { font-size:.9rem }

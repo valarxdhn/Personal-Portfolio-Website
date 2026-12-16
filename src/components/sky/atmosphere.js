@@ -94,7 +94,7 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
   // Planes are parallel and never cross. Keep their physical order fixed so
   // turning the camera cannot flip the blend order of overlapping edges.
   layers.sort((a,b)=>b.distance-a.distance);
-  function update(camera,travel){
+  function update(camera,travel,seconds,weight,pan){
     // Test each instance in sky-local clip space.
     projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     scene.updateMatrix();
@@ -104,7 +104,11 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
     for(const layer of layers){
       const mesh=layer.mesh;
       const proximity=11/layer.distance;
-      mesh.position.x=layer.origin+.18*Math.sin(travel*.7+layer.distance);
+      // Broad, bounded air currents keep the atlas edges outside the frame.
+      const phase=seconds*(.068+.041*proximity)+layer.distance*.17;
+      const drift=.047*(Math.sin(phase)-Math.sin(layer.distance*.17));
+      mesh.position.x=layer.origin+.18*Math.sin(travel*.7+layer.distance)
+        +mesh.scale.x*(weight*drift+pan*.009)*Math.sqrt(proximity);
       mesh.position.y=layer.baseY+.2*proximity*Math.sin(travel*.61);
       mesh.updateMatrix();
       const sphere=plane.boundingSphere;

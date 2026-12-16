@@ -645,23 +645,44 @@ body:has(dialog[open]) { overflow:hidden; }
   .sky-nav { transition:transform 200ms cubic-bezier(.22,.7,.3,1),background-color 320ms ease,color 320ms ease }
 }
 
-/* Keep the entire footer above the fixed sky, including unpositioned text. */
+/* The mist blends into the fixed sky and the solid backgrounds on detail pages. */
 .site-footer {
+  --ridge:#163f54;
+  --deep:#0b273b;
+  --mist:#eaf6fa;
   position:relative;
   isolation:isolate;
-  background:#10334a;
   color:#f3f9fc;
-  border-top:1px solid #ffffff30;
-  padding:.5rem 0 max(.5rem,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent, var(--mist) 85%) top / 100% var(--horizon) no-repeat;
+  --horizon:clamp(54px,7vw,98px);
+  padding-top:var(--horizon);
 }
-[data-night] .site-footer { background:#071c2b }
+[data-night] .site-footer { --ridge:#0b2538; --deep:#051320; --mist:#24465e }
+.footer-horizon {
+  position:absolute; top:1px; width:100%; height:var(--horizon);
+  color:#38637b; pointer-events:none;
+}
+[data-night] .footer-horizon { color:#091c33 }
+.site-footer::after {
+  content:""; position:absolute; inset:var(--horizon) 0 0; z-index:-1;
+  background:linear-gradient(var(--ridge),var(--deep));
+}
 .footer-bottom {
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  padding-block:.45rem max(1rem,env(safe-area-inset-bottom));
 }
-.footer-bottom small { color:#c7dce8; font-size:.85rem }
+.footer-bottom small { color:#d2e4ed; font-size:.85rem }
+.footer-bottom nav { display:flex; gap:.25rem }
 .footer-bottom a {
-  display:inline-flex; align-items:center; gap:.45rem; min-height:44px;
-  color:inherit; font-size:.88rem; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+  min-height:44px; min-width:44px; color:inherit; font-size:.88rem; text-decoration:none;
 }
-.footer-bottom a:hover { text-decoration:underline; text-underline-offset:.25em }
-.footer-bottom a:focus-visible { outline:2px solid #bbdff5; outline-offset:3px }
+.footer-bottom > a { justify-self:end }
+.footer-bottom > a:hover { text-decoration:underline; text-underline-offset:.25em }
+.footer-bottom nav a { border-radius:50% }
+.footer-bottom nav a:hover { background:#ffffff1a }
+.footer-bottom a:focus-visible { outline:2px solid #bbdff5; outline-offset:2px }
+@media (max-width:520px) {
+  .footer-bottom { grid-template-columns:1fr auto; padding-block:.25rem max(.6rem,env(safe-area-inset-bottom)) }
+  .footer-bottom nav { grid-area:1 / 1 / 2 / -1; justify-self:center; gap:.75rem }
+}

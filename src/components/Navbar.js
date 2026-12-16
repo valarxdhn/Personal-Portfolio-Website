@@ -169,7 +169,7 @@ export default function Navbar() {
       <div className="container">
         <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}
           onClick={handleNavClick} aria-label={personalData.name + " - Home"}>
-          <Image src={personalData.logoImage || "/images/logo-mark.png"}
+          <Image src={personalData.logoImage || "/images/portrait.svg"}
             alt="" width={30} height={30} unoptimized={pathname === "/"} priority />
           {pathname !== "/" && <span>{personalData.name}</span>}
         </a>

@@ -10,8 +10,8 @@ export const personalData = {
   cgpaLabel: "First-Year CGPA",
   profileImage: "/images/dhanush.jpg",
   profileImageAlt: "Dhanush - Computer Science Engineering Student",
-  logoImage: "/images/logo-mark.png",
-  fullLogoImage: "/images/logo.png",
+  logoImage: "/images/portrait.svg",
+  fullLogoImage: "/images/portrait.svg",
   introduction: "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
   shortBio: "Second-year CSE student exploring software development, problem solving and AI.",
   interests: [

@@ -1,7 +1,7 @@
 import { BufferGeometry, BufferAttribute, DoubleSide, DynamicDrawUsage, Mesh, MeshBasicMaterial, Color } from "three";
 
 // One camera-relative batch. Distant birds stay behind the island, while a
-// solitary closer bird crosses the gap every few chapters. No idle clock.
+// solitary closer bird crosses the gap every few chapters.
 export function createFlock(camera) {
   const geometry=new BufferGeometry();
   const vertices=new BufferAttribute(new Float32Array(48*9),3).setUsage(DynamicDrawUsage);
@@ -37,7 +37,7 @@ export function createFlock(camera) {
       point(side*.49,h-.13); point(side*.46,h); point(side,tip);
     }
   }
-  return function fly(travel,width,height,cx,cy,distance,span,stacked,shift) {
+  return function fly(travel,width,height,cx,cy,distance,span,stacked,shift,seconds,weight,birdLine) {
     cursor=0;
     const ratio=span/height;
     const unit=Math.min(1.18,Math.max(.74,width/1180));
@@ -46,10 +46,26 @@ export function createFlock(camera) {
     const y=(stacked?.172+.329*(1-shift):.149)+.023*Math.sin(arc*5.1);
     // Alternate glides and short flaps without tying speed to frame rate.
     const flap=travel*8.5+.78*Math.sin(travel*2.1);
+    // Cross the open sky, gliding between wingbeats. Fade the flock out
+    // before the path wraps, and hand back to the scroll pose below the hero.
+    const pass=((seconds+2)%34)/14;
+    const amount=Math.max(0,Math.min(1,pass*8,(1-pass)*8));
+    const path=Math.min(1,pass);
+    const glide=.5+.5*Math.cos(seconds*1.9);
+    const wing=Math.sin(seconds*12)*glide;
+    const cxFlight=stacked?.12+.76*path:.53+.46*path;
+    const cyFlight=(stacked?birdLine:.215)-(stacked?.028:.065)*Math.sin(path*Math.PI);
+    const blend=weight*(1-Math.max(0,Math.min(1,(shift-.1)*5)));
+    const moving=blend*amount,resting=1-blend;
+    const size=resting+moving;
+    const px=size?(x*resting+cxFlight*moving)/size:x;
+    const py=size?(y*resting+cyFlight*moving)/size:y;
     for(let i=0;i<3;i++){
       const depth=1.43+i*.13;
-      bird((x-cx)*width+(i===1?-44:i===2?33:0)*unit,(cy-y)*height-offsets[i]*unit,
-        unit*spans[i],flap+1+i*2.3,ratio*depth,-depth*distance);
+      const beat=flap+1+i*2.3;
+      const flight=.28+wing*.98+.17*Math.sin(seconds*9+i*2);
+      bird((px-cx)*width+(i===1?-44:i===2?33:0)*unit,(cy-py)*height-offsets[i]*unit,
+        unit*spans[i]*size,beat+(flight-beat)*blend,ratio*depth,-depth*distance);
     }
     const turn=(travel/4.3)%1;
     bird((1.22-1.48*turn-cx)*width,(cy-(stacked?.49:.34)+.18*Math.sin(Math.PI*turn))*height,unit*17,flap+1,ratio*.78,-.78*distance);

@@ -1,11 +1,10 @@
+import { addSpring } from "./spring";
 import { createFlock } from "./flock";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { landmark } from "./landmarks";
 import {
   Color, Group, Scene, PerspectiveCamera, WebGLRenderer, DirectionalLight, HemisphereLight, FogExp2,
-  Vector3, Mesh, Box3, Frustum, Matrix4, DodecahedronGeometry, MeshLambertMaterial, PCFShadowMap
+  Vector3, Box3, Frustum, Matrix4, DoubleSide, MeshLambertMaterial, PCFShadowMap
 } from "three";
-import { island, randomSource } from "./island";
+import { island } from "./island";
 import { clouds, mineralTexture } from "./atmosphere";
 import { createStill } from "./still";
 
@@ -30,26 +29,34 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   const ambient=new HemisphereLight(0xe1f2ff,0xb6bfd5,1.44);
   scene.add(sun,ambient);
   await yieldTask();
-  const terrain=island(227,compact,false,true,!gl,null,!!gl);
+  const exploring=container.parentElement.classList.contains("project-islands");
+  const terrain=exploring?null:island(227,{compact,lightMesh:!gl,sceneName:"home"});
   await yieldTask();
-  const breeze={value:0};
-  if(gl){
-    terrain.material.map=mineralTexture();
+  const breeze={value:0}, windTime={value:0}, windStrength={value:0};
+  const grain=gl?mineralTexture():null;
+  if(gl&&terrain){
+    terrain.material.map=grain;
     // Bend only the canopy and upper branches. Ground and trunk stay anchored.
     terrain.material.onBeforeCompile=shader=>{
       shader.uniforms.breeze=breeze;
-      shader.vertexShader="uniform float breeze;\n"+shader.vertexShader.replace(
+      shader.uniforms.windTime=windTime;
+      shader.uniforms.windStrength=windStrength;
+      shader.vertexShader="uniform float breeze,windTime,windStrength;\n"+shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
          transformed.x += smoothstep(.58,2.36,position.y)*breeze;
-         transformed.z += smoothstep(.72,2.12,position.y)*breeze*.38;`
+         transformed.z += smoothstep(.72,2.12,position.y)*breeze*.38;
+         float tips = smoothstep(1.1,2.6,position.y);
+         float wave = sin(windTime*2.85+position.x*2.1+position.z*1.6);
+         transformed.xz += tips*windStrength*vec2(.021*wave,.012*sin(windTime*2.1+position.z));`
       );
     };
   }
   const fly=gl?createFlock(camera):null;
   scene.add(camera);
-  const trim=new MeshLambertMaterial({vertexColors:true});
+  const trim=new MeshLambertMaterial({vertexColors:true,side:DoubleSide,map:grain});
   const night={value:0};
+  const fireflies=gl && terrain ? addSpring(terrain,windTime,night,compact) : null;
   trim.onBeforeCompile=shader=>{
     shader.uniforms.night=night;
     shader.vertexShader="attribute float lamp; varying float windowLight;\n"+shader.vertexShader.replace(
@@ -58,68 +65,31 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       "#include <emissivemap_fragment>",
       "#include <emissivemap_fragment>\n totalEmissiveRadiance+=night*windowLight*vec3(1.0,0.776,0.468);");
   };
-  const sapling=gl?island(227,true,false,true,true,terrain.material):terrain;
-  await yieldTask();
   const stops=Array.from(container.parentElement.querySelectorAll("[data-stop]"));
-  const exploring=container.parentElement.classList.contains("project-islands");
   const projectStops=stops.map(stop=>exploring || stop.dataset.stop==="projects");
   const sky=new Group();
   scene.add(sky,sun.target);
-  const bare=island(341,true,false,false,!gl,terrain.material,!!gl);
-  await yieldTask();
-  const groups=stops.map(({dataset:{stop}},i)=>{
+  // Build one batched mesh per destination. Yield between landscapes so the
+  // page remains interactive while the geometry is being prepared.
+  const groups=[];
+  for(const stop of stops){
+    const sceneName=stop.dataset.stop;
     const group=new Group();
+    const seed=Array.from(sceneName).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,227);
+    const mesh=sceneName==="home"?terrain:island(seed,{compact,lightMesh:!gl,material:trim,sceneName});
+    group.add(mesh);
+    group.scale.setScalar(sceneName==="home"?1:.91);
+    groups.push(group);
     scene.add(group);
-    if(stop==="home")group.add(terrain);
-    else if(stop==="about"){
-      for(const [x,y,z,k] of [[-.65,.22,-.55,.79],[1.63,-.81,.57,.42],[-2,-1.21,1,.26]]){
-        const piece=(k>.6?terrain:sapling).clone();
-        piece.scale.set(k,k*1.24,k);
-        piece.position.set(x,y,z);
-        piece.rotation.y=x;
-        group.add(piece);
-      }
-    }else{
-      const base=bare.clone();
-      base.rotation.y=i*.59;
-      group.add(base,landmark(stop,trim,!gl));
-      if(["education","projects","ecogene-watch","research","campusloop","contact"].includes(stop)){
-        const grove=sapling.clone();
-        grove.position.set(1.19,.21,-.83);
-        grove.scale.set(.44,.76,.48);
-        group.add(grove);
-      }
-      if(["sustainable-bharat","mithya-ai","dynamic-train-eta","campusloop","skills"].includes(stop))group.scale.setScalar(.71);
-      if(stop==="contact")group.scale.setScalar(.73);
-    }
-    return group;
-  });
-  await yieldTask();
-  const far=island(71,true,true);
+    await yieldTask();
+  }
+  const far=island(71,{compact:true,distant:true});
   const other=far.clone();
   other.rotation.y=2.2;
   sky.add(far,other);
   const tiles=await atlas;
   if(signal.aborted)return;
   const {layers:banks,update:updateBanks,material:cloudMaterial}=await clouds(sky,compact,!!gl,yieldTask,tiles);
-  const rock=new DodecahedronGeometry(1);
-  const stone=new MeshLambertMaterial({color:0x766c64,flatShading:true});
-  const rand=randomSource(53);
-  const debris=[];
-  for(let i=0;i<13;i++) {
-    const mesh=new Mesh(rock,stone);
-    const sign=i%3===1?1:-1;
-    mesh.position.set(sign*(2.17+rand()*1.3),-.47-rand()*1.45,rand()*2.7-.4);
-    mesh.rotation.set(rand()*3,rand()*3,rand()*3);
-    const r=.044+Math.pow(rand(),2)*.23;
-    mesh.scale.set(r*.92,r*1.38,r*.78);
-    mesh.updateMatrix();
-    debris.push(rock.clone().applyMatrix4(mesh.matrix));
-  }
-  groups[0].add(new Mesh(mergeGeometries(debris),stone));
-  rock.dispose();
-  debris.forEach(piece=>piece.dispose());
-
   if(gl && gl.isContextLost())throw new Error("WebGL lost during setup");
   const renderer=gl?new WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}):null;
   if(renderer){
@@ -156,6 +126,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   const ends=new Float64Array(stops.length);
   const islandY=new Float64Array(stops.length);
   const mobileCenter=.265;
+  let birdLine=.6;
   let layoutDirty=true;
   function measure(){
     const scroll=window.scrollY;
@@ -190,7 +161,9 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     // On short phones let the profile clear the island before the first pan.
     if(!exploring){
       const profile=stops[0].querySelector(".sky-copy");
-      ends[0]=portrait && profile ? Math.max(0,profile.getBoundingClientRect().bottom+scroll-height*.52) : 0;
+      const profileEnd=portrait&&profile?profile.getBoundingClientRect().bottom+scroll:0;
+      birdLine=Math.max(.61,(profileEnd+76)/height);
+      ends[0]=Math.max(0,profileEnd-height*.52);
     }
     // Translate CSS pixels into world units at the island plane. Keep long
     // desktop articles stationary through their middle, including open details.
@@ -202,8 +175,9 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
         const pan=!exploring && portrait && i===1 ? (centerY-mobileCenter)*height : 0;
         const spacing=offsets[i]-ends[i-1]-pan;
         // A phone's browser bars can retract while the CSS layout uses svh.
-        const minimum=pan ? Math.min(.425*height,.74*width+36) : 0;
-        islandY[i]=islandY[i-1]-(pan ? Math.max(spacing,minimum) : spacing)*units;
+        const minimum=pan ? Math.min(.425*height,.74*width+36)
+          : !portrait&&stops[i].dataset.stop==="contact" ? 1.06*height : 0;
+        islandY[i]=islandY[i-1]-(minimum ? Math.max(spacing,minimum) : spacing)*units;
       }
       group.position.y=islandY[i];
       if(!renderer)return;
@@ -226,7 +200,23 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     return stops.length-1;
   }
 
-  function pose(t,orbit=0,travel=0){
+  // Only the homepage owns a running clock. Keep all scroll positions absolute.
+  const finePointer=matchMedia("(hover: hover) and (pointer: fine)");
+  let seconds=0,lastTick=null,targetX=0,targetY=0,panX=0,panY=0;
+  let slowFrames=0,lowPower=false,wasRunning=false;
+  function refreshMotion(){
+    lastTick=null;
+    if(motion.matches)panX=panY=targetX=targetY=0;
+    request();
+  }
+  function point(event){
+    if(motion.matches||portrait||!finePointer.matches||event.pointerType==="touch"||progress>=.8)return;
+    targetX=2*clamp(event.clientX/width)-1;
+    targetY=2*clamp(event.clientY/height)-1;
+  }
+  function center(){ targetX=targetY=0; }
+
+  function pose(t,orbit=0,travel=0,weight=0){
     const from=Math.floor(t), fraction=t-from;
     const start=islandY[from];
     const span=start-islandY[Math.ceil(t)];
@@ -245,11 +235,19 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     const index=Math.round(t);
     const shift=exploring?1:clamp(t);
     // Evaluate the same rail in either direction, with no accumulated rotations.
-    const angle=.13*Math.sin(t*1.72)*shift+.048*orbit;
+    const px=portrait?0:weight*panX,py=portrait?0:weight*panY;
+    const unit=vertical/height;
+    const lift=weight*(portrait?4:6)*Math.sin(seconds*.45);
+    const drift=weight*2*Math.sin(seconds*.31);
+    const angle=.13*Math.sin(t*1.72)*shift+.048*orbit+.016*px+.004*weight*Math.sin(seconds*.34);
     const phase=Math.sin(t*Math.PI)**2;
     const radius=distance*(1-.018*orbit+.016*phase);
     camera.position.set(radius*Math.sin(angle),y+distance*(.17+.103*shift)+.14*orbit,radius*Math.cos(angle));
     camera.lookAt(.05*orbit,y+.17-.05*orbit,0);
+    // Move the viewpoint instead of the island so cached shadows stay attached.
+    const dx=(drift+px*6)*unit,dy=(lift-py*4)*unit;
+    camera.position.x+=dx;
+    camera.position.y+=dy;
     const projectWeight=Number(projectStops[from])*(1-fraction)+Number(projectStops[Math.ceil(t)])*fraction;
     const cy=portrait?centerY+(mobileCenter-centerY)*shift+.083*projectWeight:centerY;
     if(cy!==viewCenter){
@@ -259,11 +257,15 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     camera.updateMatrixWorld();
     sky.position.y=y;
     sky.position.x=Math.sin(t*1.1)*.5;
-    breeze.value=.046*Math.sin(travel*3.7)+.012*Math.sin(travel*7.1);
+    windTime.value=seconds;
+    if(fireflies)fireflies.visible=night.value>.01;
+    windStrength.value=weight*(.72+.28*Math.sin(seconds*.59));
+    breeze.value=.046*Math.sin(travel*3.7)+.012*Math.sin(travel*7.1)
+      +windStrength.value*(.055*Math.sin(seconds*1.38)+.018*Math.sin(seconds*2.27));
     scene.fog.density=(.199+.035*phase)/distance;
-    fly?.(travel,width,height,centerX,cy,distance,vertical,portrait,shift);
+    fly?.(travel,width,height,centerX,cy,distance,vertical,portrait,shift,seconds,weight,birdLine);
     if(renderer){
-      updateBanks(camera,travel);
+      updateBanks(camera,travel,seconds,weight,px);
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }else{
       for(const layer of banks)layer.mesh.position.x=layer.origin+.18*Math.sin(layer.distance);
@@ -284,7 +286,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(index!==shadowIndex){
       shadowIndex=index;
       groups.forEach((group,i)=>{
-        for(const mesh of group.children)mesh.castShadow=i===index&&mesh.material!==stone;
+        for(const mesh of group.children)mesh.castShadow=i===index;
       });
       sun.position.y=7+groups[index].position.y;
       sun.target.position.y=groups[index].position.y;
@@ -301,7 +303,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     centerY=portrait ? .765 : .51;
     if(!exploring)groups[0].scale.setScalar(portrait ? .82 : 1);
     groups.forEach((group,i)=>{
-      if(projectStops[i])group.scale.setScalar(scales[i]*(portrait ? .94 : 1));
+      if(exploring||i>0)group.scale.setScalar(scales[i]*(portrait ? (projectStops[i] ? .91 : .80) : 1));
     });
     vertical=portrait?Math.max(14.2,7.2*height/width):Math.max(8.75,13.25*height/width);
     distance=vertical/(2*Math.tan(Math.PI/10));
@@ -354,14 +356,13 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     request();
   });
   function illuminate(now){
-    const time=motion.matches||goal===start?1:clamp((now-started)/650);
+    const time=motion.matches||goal===start?1:clamp((now-started)/1300);
     // Limit expensive CPU rasterization on the fallback path.
     const step=renderer?time:Math.floor(time*5)/5;
     const level=start+(goal-start)*smooth(step);
     if(time<1)request();
     if(lastLight===level)return false;
     night.value=lastLight=level;
-    sun.intensity=3.4-2.29*level;
     ambient.intensity=1.44-.94*level;
     sun.color.lerpColors(daylight,moonlight,level);
     scene.fog.color.lerpColors(dayFog,nightFog,level);
@@ -383,13 +384,42 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     const next=staticView?Math.round(path):path;
     const orbit=staticView||exploring?0:smooth(clamp((scroll-offsets[0])/height))*Math.max(0,1-next);
     const travel=staticView?0:Math.max(0,scroll)/height;
+    const weight=staticView||exploring?0:1-smooth(clamp(next/.8));
+    const running=weight>0;
     const lightingChanged=illuminate(now);
-    if(!changed && !remeasured && !lightingChanged && lastTravel===travel && progress===next && lastOrbit===orbit && lastStatic===staticView)return;
+    if(running!==wasRunning){
+      wasRunning=running;
+      container.toggleAttribute("data-starlight",running);
+    }
+    let tick=false;
+    if(running){
+      request();
+      const dt=lastTick===null?0:Math.max(0,now-lastTick);
+      const interacting=Math.abs(targetX-panX)+Math.abs(targetY-panY)>.025;
+      // Keep native scroll and theme changes responsive even on skipped idle frames.
+      const fps=lowPower?15:(compact||portrait)?24:interacting?60:30;
+      if(lastTick===null||dt>=1000/fps-1){
+        lastTick=now;
+        const step=Math.min(dt,80)/1000;
+        seconds+=step;
+        const ease=1-Math.exp(-step*5);
+        panX+=(targetX-panX)*ease;
+        panY+=(targetY-panY)*ease;
+        slowFrames=dt>70?slowFrames+1:Math.max(0,slowFrames-1);
+        if(slowFrames>=8)lowPower=true;
+        tick=true;
+      }
+    }else{
+      lastTick=null;
+      if(!weight){center();panX=panY=0;}
+    }
+    if(!tick && !changed && !remeasured && !lightingChanged && lastTravel===travel && progress===next && lastOrbit===orbit && lastStatic===staticView)return;
     lastOrbit=orbit;
     lastStatic=staticView;
     progress=next;
     lastTravel=travel;
-    pose(progress,orbit,travel);
+    pose(progress,orbit,travel,weight);
+    sun.intensity=3.4-2.29*night.value+weight*.055*Math.sin(seconds*.57);
     if(renderer)renderer.render(scene,camera);
     else paintStill(night.value);
 
@@ -411,6 +441,8 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   }
   const sizes=new ResizeObserver(invalidate);
   function pause(){
+    lastTick=null;
+    center();
     layoutDirty=true;
     cancelAnimationFrame(frame);
     frame=0;
@@ -435,14 +467,18 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     window.removeEventListener("scroll",request);
     window.removeEventListener("resize",invalidate);
     document.removeEventListener("visibilitychange",resume);
-    motion.removeEventListener("change",request);
+    motion.removeEventListener("change",refreshMotion);
+    container.removeAttribute("data-starlight");
+    window.removeEventListener("pointermove",point);
+    document.removeEventListener("pointerleave",center);
+    window.removeEventListener("blur",center);
     canvas.removeEventListener("webglcontextlost",lost);
     signal.removeEventListener("abort",cleanup);
     cancelAnimationFrame(frame);
     const resources=new Set();
     scene.traverse(obj=>{
       if(obj.isInstancedMesh)obj.dispose();
-      if(obj.isMesh) {
+      if(obj.isMesh||obj.isPoints) {
         resources.add(obj.geometry);
         resources.add(obj.material);
         if(obj.material.map)resources.add(obj.material.map);
@@ -466,7 +502,12 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     folios.forEach(folio=>{ if(folio)sizes.observe(folio); });
     window.addEventListener("scroll",request,{passive:true});
     window.addEventListener("resize",invalidate);
-    motion.addEventListener("change",request);
+    motion.addEventListener("change",refreshMotion);
+    if(!exploring&&renderer){
+      window.addEventListener("pointermove",point,{passive:true});
+      document.addEventListener("pointerleave",center);
+      window.addEventListener("blur",center);
+    }
     document.addEventListener("visibilitychange",resume);
     draw();
     if(gl && gl.isContextLost())throw new Error("WebGL lost during first frame");
