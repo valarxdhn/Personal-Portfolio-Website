@@ -1,0 +1,111 @@
+/* Keep one gateway on the homepage. Project destinations live on /projects. */
+#projects.island-landing { scroll-margin-top:32px }
+.project-islands { margin-top:-65px }
+.islands-title {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+.island-landing {
+  --gutter:max(8vw,(100vw - 1370px)/2);
+  display:flex;
+  position:relative;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100svh;
+  padding:6rem var(--gutter) 6rem;
+  scroll-margin-top:0;
+  isolation:isolate;
+}
+.island-landing::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-4rem 0;
+  pointer-events:none;
+  background:linear-gradient(90deg,var(--bg-primary),color-mix(in srgb,var(--bg-primary) 85%,transparent) 31%,transparent 63%);
+  mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);
+}
+.island-copy { width:min(45vw,680px); overflow-wrap:anywhere }
+.island-copy h2 {
+  margin:0 0 .32em -.045em;
+  font:400 clamp(3rem,6.3vw,6.6rem)/1.05 var(--serif);
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+#projects .island-copy h2 { font-size:clamp(4.3rem,7.6vw,8rem) }
+.island-copy h2[data-long] { font-size:clamp(2.35rem,4.75vw,5.3rem) }
+.island-entry {
+  min-height:48px;
+  padding:.72rem 1.5rem;
+  display:inline-flex;
+  align-items:center;
+  gap:.78rem;
+  font-size:1rem;
+  font-weight:600;
+  border-radius:999px;
+  background:var(--action);
+  color:var(--text-inverse);
+}
+.island-entry:is(:hover,:focus-visible) { background:var(--accent) }
+.island-landing a:focus-visible { outline:3px solid var(--text-primary); outline-offset:5px }
+.island-landing:focus { outline:none }
+/* The landmark and its text button are a single keyboard stop. */
+.island-entry::after {
+  content:""; position:absolute; left:72.8%; top:51%;
+  width:min(36vw,62svh); height:66svh;
+  transform:translate(-50%,-50%); border-radius:50%;
+}
+.island-nav {
+  position:absolute; left:var(--gutter); right:var(--gutter);
+  bottom:max(4svh,1.35rem,env(safe-area-inset-bottom));
+  display:flex; justify-content:space-between; align-items:center; gap:.5rem;
+}
+.island-nav a,.island-nav div {
+  display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+}
+.island-nav a {
+  min-height:44px; font-weight:600; font-size:.93rem; color:var(--text-primary);
+}
+.island-nav > a:is(:focus-visible,:hover) { text-decoration:underline; text-underline-offset:4px }
+.island-nav div a {
+  min-width:44px; height:44px;
+  border:1px solid var(--border);
+  border-radius:100px;
+  background:var(--bg-secondary);
+}
+.island-nav div a:has(span) { padding-inline:1.1rem }
+.island-nav div a:is(:focus-visible,:hover) { background:var(--action); color:var(--text-inverse) }
+@media (prefers-reduced-motion:no-preference) {
+  .island-entry svg { transition:transform .2s ease-out }
+  .island-entry:is(:hover,:focus-visible) svg { transform:translateX(4px) }
+}
+@media(max-width:759px),(max-aspect-ratio:116/100) {
+  .island-landing {
+    --gutter:6vw;
+    padding-block:57svh 7rem;
+    align-items:center;
+    justify-content:flex-start;
+    text-align:center;
+  }
+  .island-landing::before {
+    inset:0 0 -6svh;
+    background:linear-gradient(transparent 43%,var(--mist,#eff8fb) 54%,var(--mist,#eff8fb) 91%, transparent);
+    mask-image:none;
+  }
+  .island-copy { width:min(100%,39rem) }
+  .island-copy h2, #projects .island-copy h2 { margin:0 0 .38em; font-size:clamp(2.6rem,11.4vw,4.75rem); letter-spacing:-.046em }
+  #projects .island-copy h2 { font-size:clamp(3.5rem,15.2vw,5.5rem) }
+  .island-copy h2[data-long] { font-size:clamp(1.85rem,8.2vw,3.6rem) }
+  .island-entry { font-size:.95rem; padding-inline:1.3rem }
+  .island-entry::after { left:50%; top:34.8svh; width:min(74vw,46svh); height:38svh }
+  .island-nav { bottom:max(1.3rem,env(safe-area-inset-bottom)) }
+  .island-nav a { font-size:.85rem; gap:.34rem }
+}
+@media(max-width:369px) {
+  .island-nav div a span { display:none }
+  .island-nav div a:has(span) { padding-inline:0 }
+}
+@media(max-height:530px) and (max-width:759px) and (orientation:landscape) {
+  .island-landing { padding-block:60svh 6rem }
+}

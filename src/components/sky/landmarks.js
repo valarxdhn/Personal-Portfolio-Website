@@ -49,6 +49,38 @@ export function landmark(name,material,compact) {
       for(let i=0;i<5;i++)box(.64,.81+i*.073,.77,.39,.07,.32,[sea,cream,copper][i%3],0,i*.13);
       for(const d of [-1,1])box(1.15+d*.12,.81,.84,.25,.045,.35,cream,d*.26);
     }
+  } else if(name==="projects"){
+    // A trail of stone steps to a wayfinding post, in the same materials as the cabins.
+    const wood=0x78472c;
+    const x=-.36;
+    for(let i=0;i<6;i++){
+      const z=.24+i*.295;
+      box(x+Math.sin(i*.9)*.17,.36-i*.018,z,.65,.115,.24,i%2?0xc9b698:cream,0,.1*Math.cos(i));
+    }
+    drum(x,.44,-.03,.33,.31,ink,.255);
+    box(x,1.48,-.03,.19,2.24,.19,wood);
+    drum(x,2.60,-.03,.195,.12,ink);
+    ball(x,2.76,-.03,.145,gold);
+    for(const [i,dir,color] of [[0,1,sea],[1,-1,copper],[2,1,ink]]){
+      const y=2.28-i*.52;
+      const w=i===2?1.32:1.66;
+      const center=x+.19*dir;
+      box(center,y,.12,w,.37,.14,color);
+      // A short diamond tessellated into the end of the board forms its point.
+      box(center+dir*w*.5,y,.12,.262,.262,.14,color,.785);
+      for(const sign of [-1,1]){
+        box(center+dir*(w*.5-.125),y+.047*sign,.197,.17,.04,.022,cream,-dir*sign*.63,0,.58);
+      }
+      for(const z of [-.068,.068])box(center-dir*.165,y+z,.20,w*.48,.035,.017,cream,0,0,.28);
+      for(const d of [-1,1])ball(x,y+d*.132,.19,.027,gold);
+    }
+    for(const [a,b] of [[-1.32,.73],[.59,.95]]){
+      drum(a,.53,b,.063,.57,wood);
+      drum(a,.84,b,.152,.075,ink);
+      drum(a,1.006,b,.104,.27,gold,.12,1);
+      drum(a,1.20,b,.197,.16,ink,.038);
+      for(const d of [-1,1])box(a+d*.101,1.006,b+.05,.021,.28,.021,ink);
+    }
   } else if(name==="ecogene-watch"){
     drum(-.44,.38,.08,1.38,.16,0x156777);
     drum(-.44,.47,.08,1.32,.04,0x31ced6);
@@ -95,23 +127,14 @@ export function landmark(name,material,compact) {
     drum(-.36,3.36,0,.57,.39,copper,.03);
     for(let i=0;i<8;i++)drum(-.36+.38*Math.cos(i*.785),2.94,.38*Math.sin(i*.785),.03,.55,ink);
     for(let i=0;i<3;i++)box(-.36,.72+i*.65,.55-i*.065,.17,.3,.055,ink,0,0,.74);
-  } else if(name==="sustainable-bharat"||name==="voltcharge"){
-    for(const x of name==="voltcharge"?[-1]:[-1,.65]){
+  } else if(name==="sustainable-bharat"){
+    for(const x of [-1,.65]){
       drum(x,1.29,0,.11,2,cream,.05);
       for(let j=0;j<3;j++){
         const a=j*2.094+x;
         box(x+.45*Math.cos(a),2.3+.45*Math.sin(a),.1,.87,.1,.06,cream,a);
       }
       ball(x,2.3,.12,.14,copper);
-    }
-    if(name==="voltcharge"){
-      for(const x of [.15,1.04]){
-        box(x,1,.36,.61,1.38,.52,cream);
-        box(x,1.28,.63,.47,.41,.04,ink);
-        box(x,1.28,.66,.33,.16,.03,sea,0,0,.48);
-        box(x,.7,.63,.35,.33,.04,copper);
-        add(new TorusGeometry(.25,.036,6,24),x+.28,.97,.42,ink);
-      }
     }
   } else {
     box(0,.53,0,4,.18,.84,ink);

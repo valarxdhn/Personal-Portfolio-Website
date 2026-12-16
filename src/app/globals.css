@@ -504,6 +504,23 @@ img {
   .sky-nav .nav-section-link[aria-current] { box-shadow:inset 0 -2px var(--accent) }
 }
 
+/* Fade the header into the sky only while the introduction is in view. */
+.sky-nav[data-hero]:not([data-open]) { background:none; border-color:transparent }
+.sky-nav[data-hero]:not([data-open],[data-away])::before {
+  content:""; position:absolute; inset:0 0 -42px; z-index:-1; pointer-events:none;
+  background:linear-gradient(var(--bg-primary),color-mix(in srgb,var(--bg-primary) 84%,transparent) 38%,transparent);
+}
+.sky-nav[data-hero] .container { max-width:none; padding-inline:8vw; gap:10px }
+.sky-nav[data-hero] .desktop-nav { gap:10px }
+.sky-nav[data-hero] .nav-brand img { width:38px; height:38px }
+.sky-nav[data-hero] :is(.theme-toggle,.mobile-menu-btn):not(:hover,:focus-visible,[aria-expanded=true]) {
+  background:none; border-color:transparent;
+}
+@media (max-width:759px),(max-aspect-ratio:116/100) {
+  .sky-nav[data-hero] .container { padding-inline:5vw 3vw; gap:2px }
+  .sky-nav[data-hero] .nav-brand img { width:33px; height:33px }
+}
+
 /* Siblings of the moving header stay fixed when the header slides away. */
 .reading-progress {
   position:fixed;
@@ -597,72 +614,8 @@ body:has(dialog[open]) { overflow:hidden; }
   .about-portrait-card { width:128px; }
 }
 /* The sky belongs to the homepage only. The document remains the scroll source. */
-.sky-home { margin-top:-65px; position:relative; }
-.sky-home::after { content:""; display:block; height:22svh; }
-.sky-stage {
-  --stacked:0;
-  position:sticky;
-  top:0;
-  height:max(100svh,620px);
-  isolation:isolate;
-  color:var(--text-primary);
-  background:
-    radial-gradient(ellipse at 7% 50%,#fff7ddaa,transparent 55%),
-    linear-gradient(#326b9c 0%,#78b5e1 27%,#bbdff5 60%,#fff4da 82%,#c2d7ea);
-}
 .sky-scene, .sky-scene canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .sky-scene { z-index:-1; }
-.sky-copy, .sky-foot { position:absolute; left:max(6vw, (100vw - 1370px)/2); }
-.sky-copy { top:49%; transform:translateY(-50%); width:min(42vw,615px); }
-.sky-copy p, .sky-copy h1 { color:inherit; }
-.sky-location, .sky-foot > a {
-  display:flex; gap:12px; align-items:center;
-  font:600 .72rem/1.5 var(--font-mono); letter-spacing:.14em; text-transform:uppercase;
-}
-.sky-copy h1 { font:400 clamp(5rem,9.5vw,9.75rem)/1.05 var(--serif); letter-spacing:-.07em; margin:.75rem 0 .5rem -.045em; }
-.sky-role { font-size:clamp(1rem,1.6vw,1.45rem); font-weight:600; line-height:1.32; letter-spacing:-.025em; }
-.sky-actions, .sky-foot, .sky-foot div { display:flex; align-items:center; gap:.8rem; }
-.sky-actions { flex-wrap:wrap; margin-top:clamp(1rem,3svh,1.75rem); }
-.sky-actions a, .sky-foot a { display:inline-flex; align-items:center; min-height:44px; color:inherit; }
-.sky-actions a {
-  justify-content:center; gap:.7rem; font-size:.92rem; font-weight:600;
-  border:1px solid #15394d91; border-radius:6px; padding:.8rem 1.1rem; background:#ffffff38;
-}
-.sky-actions a:first-child { background:var(--action); color:var(--text-inverse); }
-.sky-actions a:hover { background:white; color:#10334a; }
-.sky-foot { right:max(6vw, (100vw - 1370px)/2); bottom:3.4%; justify-content:space-between; }
-.sky-foot div { gap:0; }
-.sky-foot div a { width:44px; justify-content:center; }
-.sky-foot a:hover { text-decoration:underline; text-underline-offset:5px; }
-.sky-home :focus-visible { outline:3px solid var(--text-primary); outline-offset:4px; }
-@media (min-width:760px) and (max-width:1040px) {
-  .sky-actions a { font-size:.82rem; padding:.7rem .6rem; gap:.32rem; }
-  .sky-copy { width:44vw; left:4vw; }
-}
-@media (max-width:759px), (max-aspect-ratio:116/100) {
-  .sky-stage {
-    --stacked:1;
-    height:max(100svh,800px);
-    background:radial-gradient(ellipse at left 33%,#fff7ddaa,transparent 63%),
-      linear-gradient(#326b9c,#96c6e8 19%,#bbdff5 57%,#fff4da 90%,#c2d7ea);
-  }
-  .sky-copy { left:6%; top:12%; width:88%; transform:none; }
-  .sky-copy h1 { font-size:clamp(4rem,15vw,6rem); margin-block:.38rem; }
-  .sky-role { font-size:clamp(1rem,3.7vw,1.3rem); }
-  .sky-actions { gap:.5rem; }
-  .sky-actions a { padding:.68rem .62rem; font-size:.83rem; gap:.4rem; }
-  .sky-foot { bottom:1%; }
-}
-@media (max-width:380px) {
-  .sky-actions a { padding:.65rem .4rem; font-size:.78rem; }
-  .sky-actions svg { display:none; }
-  .sky-location, .sky-foot > a { font-size:.63rem; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .sky-home::after { display:none; }
-  .sky-stage { position:relative; }
-}
-
 /* Night uses the existing ink, sky, mist and warm sunlight tones. */
 :root[data-night] {
   color-scheme:dark;
@@ -688,8 +641,47 @@ body:has(dialog[open]) { overflow:hidden; }
 [data-night] .theme-toggle svg:first-child { display:none }
 @media (prefers-reduced-motion:no-preference) {
   body, body>footer, .sky-nav .mobile-drawer-menu a, .project-status,
-  .folio p, .folio small, .sky-stage, .sky-nav .nav-brand {
+  .folio p, .folio small, .sky-nav .nav-brand {
     transition:color 320ms ease, background-color 320ms ease;
   }
   .sky-nav { transition:transform 200ms cubic-bezier(.22,.7,.3,1),background-color 320ms ease,color 320ms ease }
+}
+
+/* Keep the entire footer above the fixed sky, including unpositioned text. */
+.site-footer {
+  position:relative;
+  isolation:isolate;
+  background:#10334a;
+  color:#f3f9fc;
+  border-top:1px solid #ffffff30;
+  padding:.5rem 0 max(.5rem,env(safe-area-inset-bottom));
+}
+[data-night] .site-footer { background:#071c2b }
+.footer-bottom {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem;
+}
+.footer-bottom small { color:#c7dce8; font-size:.85rem }
+.footer-bottom a {
+  display:inline-flex; align-items:center; gap:.45rem; min-height:44px;
+  color:inherit; font-size:.88rem; text-decoration:none;
+}
+.footer-bottom a:hover { text-decoration:underline; text-underline-offset:.25em }
+.footer-bottom a:focus-visible { outline:2px solid #bbdff5; outline-offset:3px }
+
+/* The document stays usable if JavaScript is off or the intro fails to load. */
+html[data-opening] body::before, .portfolio-opening {
+  position:fixed; inset:0; background:var(--bg-primary); overflow:hidden;
+}
+html[data-opening] body::before { content:""; z-index:9998; pointer-events:none }
+.portfolio-opening { z-index:9999 }
+.portfolio-opening button {
+  position:absolute; right:max(1.25rem,env(safe-area-inset-right));
+  bottom:max(1.25rem,env(safe-area-inset-bottom));
+  min-height:44px; padding:0 1rem; color:var(--text-primary);
+  font:inherit; font-size:.9rem; background:var(--bg-primary);
+  border:1px solid var(--border); border-radius:6px; cursor:pointer;
+}
+.portfolio-opening button:hover { border-color:currentColor }
+@media(prefers-reduced-motion:reduce) {
+  .portfolio-opening, html[data-opening] body::before { display:none }
 }

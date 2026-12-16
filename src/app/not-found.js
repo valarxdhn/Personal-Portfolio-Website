@@ -44,7 +44,7 @@ export default function NotFound() {
             <Home size={16} aria-hidden="true" />
             <span>Return Home</span>
           </Button>
-          <Button href="/projects" variant="secondary">
+          <Button href="/#projects" variant="secondary">
             <span>Explore Projects</span>
           </Button>
         </div>

@@ -15,7 +15,6 @@ export const metadata = {
     "Aspiring Software Developer",
     "EcoGene Watch", "SkillGraph", "Mithya AI", "Sustainable Bharat",
     "Dynamic Train ETA",
-    "VoltCharge",
     "CampusLoop",
     "IJIRT Research",
     "Mangalore",
@@ -36,9 +35,9 @@ export const metadata = {
     follow: true,
   },
   icons: {
-    icon: "/images/logo.png",
-    shortcut: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: "/images/icon-48.png",
+    shortcut: "/images/icon-48.png",
+    apple: "/images/apple-180.png",
   },
 };
 
@@ -47,7 +46,8 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html:
-          "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}"
+          "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}" +
+          "if(location.pathname==='/'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){document.documentElement.dataset.opening='';setTimeout(()=>document.documentElement.removeAttribute('data-opening'),4800)}"
         }} />
       </head>
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>

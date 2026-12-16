@@ -10,7 +10,6 @@ export const publishedPaper = {
   paperId: "206803",
   authorsCount: "Seven authors",
   publicationUrl: "https://ijirt.org/article?manuscript=206803",
-  sharedUrl: "https://lnkd.in/gaKAp5Ze",
   summary: "The proposed system explains dropout risk estimates, sends SMS alerts and suggests government schemes for rural students.",
 };
 

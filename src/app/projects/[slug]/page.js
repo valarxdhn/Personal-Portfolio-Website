@@ -42,7 +42,7 @@ export default function ProjectDetailPage({ params }) {
         <div style={{ marginBottom: "var(--space-6)" }}>
           <Link
             prefetch={false}
-            href="/#projects"
+            href={`/projects#${project.slug}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -54,7 +54,7 @@ export default function ProjectDetailPage({ params }) {
             }}
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            <span>Back to all projects</span>
+            <span>Back to project island</span>
           </Link>
         </div>
 

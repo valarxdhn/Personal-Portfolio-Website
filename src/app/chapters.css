@@ -1,0 +1,95 @@
+.chapter-index {
+  display:flex;
+  align-items:center;
+  gap:1.2rem;
+  font-size:.74rem;
+  line-height:1.35;
+  font-weight:650;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.chapter-count { font-variant-numeric:tabular-nums; letter-spacing:.07em; white-space:nowrap }
+.chapter-rule { flex:1; height:2px; background:var(--border-subtle) }
+.chapter-rule i { display:block; height:100%; background:var(--accent) }
+@media (prefers-reduced-motion:no-preference) {
+  .chapter-rule i { transition:width 220ms ease-out }
+  .education-stops li, .education-stops li::before { transition:opacity .25s,box-shadow .25s,background-color .25s }
+}
+
+.flight #education {
+  align-items:flex-start;
+  padding-block:28svh 13svh;
+  scroll-margin-top:0;
+}
+#education .folio { width:min(50vw,740px) }
+.education-timeline {
+  display:grid;
+  grid-template-columns:36% 1fr;
+  gap:6%;
+  align-items:start;
+}
+.education-index { position:sticky; top:28svh }
+.education-index h2 { font:400 clamp(2.4rem,3.6vw,4.2rem)/1.05 var(--serif); letter-spacing:-.05em }
+.education-stage > span {
+  display:block; margin:.27em 0 .32em -.035em;
+  font:400 clamp(3.2rem,6.6vw,6.3rem)/1 var(--serif); letter-spacing:-.065em; color:var(--accent);
+}
+.education-stage .chapter-index { max-width:12rem; gap:.9rem }
+.education-stops { list-style:none }
+.education-stops li {
+  position:relative; min-height:41svh; padding:0 0 4rem clamp(1.25rem,2.1vw,2rem);
+  border-left:1px solid var(--border); padding-top:.1rem;
+}
+.education-stops li:last-child { min-height:0; border-left-color:transparent; padding-bottom:1.4rem }
+.education-stops li::before {
+  content:""; position:absolute; left:-6px; top:.55rem; width:11px; height:11px;
+  border-radius:50%; background:var(--bg-primary); border:2px solid var(--accent);
+}
+.education-stops li[data-active]::before {
+  background:var(--accent); box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+.education-stops li:not([data-active]) { opacity:.8 }
+.education-period { display:block; color:var(--copper-light); font-size:.88rem; line-height:1.8; font-weight:600 }
+.education-stops h3 { font:400 clamp(1.65rem,2.3vw,2.45rem)/1.12 var(--serif); letter-spacing:-.035em; margin:.35em 0 }
+#education .education-stops p { font-size:1rem; line-height:1.5; margin:.35rem 0 0 }
+.education-score { color:var(--accent); font-weight:600 }
+#education .credentials { margin-top:2rem }
+@media(min-width:760px) and (min-aspect-ratio:116/100) and (max-width:1100px) {
+  #education .folio { width:52vw }
+  .education-timeline { grid-template-columns:34% 1fr; gap:6% }
+  .education-index h2 { font-size:3.8vw }
+  .education-stage > span { font-size:6.2vw }
+}
+
+@media(max-width:759px),(max-aspect-ratio:116/100) {
+  .flight #education { padding:41svh 6vw 8svh }
+  #education .folio { width:100% }
+  .education-timeline { display:block }
+  .education-index {
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    top:65px; padding:.8rem 0 1.2rem; margin-bottom:1rem; z-index:1;
+    background:linear-gradient(var(--mist,#eff8fb) 90%,transparent);
+    transition:top 200ms cubic-bezier(.22,.7,.3,1);
+  }
+  body:has(.sky-nav[data-away]:not([data-open])) .education-index {
+    top:0;
+  }
+  .education-index h2 { font-size:clamp(2.4rem,10vw,3.5rem) }
+  .education-stage { min-width:32%; text-align:right }
+  .education-stage > span { font-size:2rem; margin:0 0 .28em }
+  .education-stage .chapter-index { font-size:.68rem; gap:.5rem }
+  .education-stops li { min-height:32svh; padding-bottom:3rem; margin-left:.45rem }
+  .education-stops h3 { font-size:clamp(1.55rem,6.6vw,2.15rem) }
+  #education .credentials { margin-top:1rem }
+}
+@media(max-width:370px) {
+  .education-index h2 { font-size:2rem }
+}
+@media(prefers-reduced-motion:reduce),(max-height:520px) {
+  .education-index { position:relative; top:0 }
+  .education-stage { display:none }
+  .education-stops li[data-active]::before { box-shadow:none }
+  .education-stops li:not([data-active]) { opacity:1 }
+  .education-stops li { min-height:0; padding-bottom:2rem }
+}

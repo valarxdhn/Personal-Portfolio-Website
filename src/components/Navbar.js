@@ -177,7 +177,7 @@ export default function Navbar() {
     return navSections.map(({ id, name, href }) => {
       const current = pathname === "/"
         ? activeSection === id
-        : pathname.startsWith("/projects/") && id === "projects";
+        : (pathname === "/projects" || pathname.startsWith("/projects/")) && id === "projects";
       return (
         <a key={id} className="nav-section-link"
           href={pathname === "/" ? href : `/${href}`}
@@ -191,13 +191,14 @@ export default function Navbar() {
 
   return (
     <>
-    <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}>
+    <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}
+      data-hero={pathname === "/" && activeSection === "home" ? "" : undefined}>
       <div className="container">
         <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}
-          onClick={handleNavClick} aria-label="Dhanush - Home">
+          onClick={handleNavClick} aria-label={personalData.name + " - Home"}>
           <Image src={personalData.logoImage || "/images/logo-mark.png"}
-            alt="" width={30} height={30} priority />
-          <span>{personalData.name}</span>
+            alt="" width={30} height={30} unoptimized={pathname === "/"} priority />
+          {pathname !== "/" && <span>{personalData.name}</span>}
         </a>
         <nav className="desktop-nav" aria-label="Main Navigation">
           {sectionLinks()}

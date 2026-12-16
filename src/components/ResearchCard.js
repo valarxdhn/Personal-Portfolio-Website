@@ -6,7 +6,6 @@ export default function ResearchCard({ paper, conference }) {
       <p>{paper.journal} · {paper.year} · Vol. {paper.volume}, pp. {paper.pages} · {paper.authorsCount}</p>
       <div className="record-links">
         <a href={paper.publicationUrl}>Read IJIRT paper {paper.paperId}</a>
-        <a href={paper.sharedUrl}>Publication announcement</a>
       </div>
       <h4>Presented at ICRICS 2026</h4>
       <p>{conference.conference}<br />{conference.institution} · {conference.dates}</p>

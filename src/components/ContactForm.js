@@ -365,7 +365,12 @@ export default function ContactForm() {
         </Button>
       </div>
       <div role="status" className="contact-result">
-        {status === "draft" && "Review and send the draft in your email app."}
+        {status === "draft" && (
+          <span>
+            Review and send the draft in your email app. If it didn’t open, copy your message
+            above and email it to <a href={draftUrl()}>{contactEmail}</a>.
+          </span>
+        )}
         {(status === "saved" || status === "success") && (
           <><CheckCircle2 size={18} aria-hidden="true" />
             {status === "saved" ? "Saved to the local inbox. No email was sent." : "Thanks, your message was submitted."}

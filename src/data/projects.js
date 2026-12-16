@@ -119,23 +119,6 @@ export const projectsData = [
     "contribution": "Code implementation"
   },
   {
-    "id": "voltcharge",
-    "slug": "voltcharge",
-    "title": "VoltCharge – EV Charging Station Finder & Booking",
-    "shortTitle": "VoltCharge",
-    "status": "EV charging software",
-    "description": "Drivers can find a charging station, select a port and book a time slot.",
-    "limit": "Concurrent booking behaviour and connections to physical chargers are unverified.",
-    "technologies": [
-      "JavaScript",
-      "Express",
-      "Supabase"
-    ],
-    "githubUrl": "https://github.com/valarxdhn/SKILL-LAB-PROJECT-",
-    "demoUrl": null,
-    "contribution": "Code implementation"
-  },
-  {
     "id": "campusloop",
     "slug": "campusloop",
     "title": "CampusLoop – Campus Event & Activity Hub",

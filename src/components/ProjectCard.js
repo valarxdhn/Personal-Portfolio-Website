@@ -1,27 +1,30 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
-export default function ProjectCard({ project }) {
-  const { title, slug, status, description, technologies, githubUrl, demoUrl } = project;
+export default function ProjectCard({ project, previous, next }) {
+  const { slug, title, shortTitle } = project;
+  const name = shortTitle || title;
   return (
-    <div className="work-copy">
-      <h3>{demoUrl ? <a href={`/projects/${slug}`}>{title}</a> : title}</h3>
-      {status && <span className="project-status">{status}</span>}
-      <p>{description}</p>
-      <small><strong>Contribution</strong> · {project.contribution}<br />{technologies.join(" · ")}</small>
-      {(demoUrl || githubUrl) && (
-        <footer>
-          {demoUrl && (
-            <a href={demoUrl} aria-label={`View project: ${title} live demo`}>
-              View project <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
+    <article id={slug} data-stop={slug} className="island-landing" tabIndex={-1}
+      aria-labelledby={`name-${slug}`}>
+      <div className="island-copy">
+        <h2 id={`name-${slug}`} data-long={name.length > 22 ? "" : undefined}>{name}</h2>
+        <a href={`/projects/${slug}`} className="island-entry" aria-label={`View details for ${name}`}>
+          View details <ArrowRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+      <nav className="island-nav" aria-label={`Navigate from ${name}`}>
+        <a href="/#projects"><ArrowLeft size={17} aria-hidden="true" /> Back to portfolio</a>
+        <div>
+          {previous && (
+            <a href={`#${previous.slug}`} aria-label={`Previous island, ${previous.shortTitle}`}
+              title={previous.shortTitle}><ArrowUp size={18} aria-hidden="true" /></a>
           )}
-          {githubUrl && (
-            <a href={githubUrl} aria-label={`GitHub repository for ${title}`}>
-              GitHub <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+          {next && (
+            <a href={`#${next.slug}`} aria-label={`Next island, ${next.shortTitle}`}
+              title={next.shortTitle}><span>Next island</span><ArrowDown size={18} aria-hidden="true" /></a>
           )}
-        </footer>
-      )}
-    </div>
+        </div>
+      </nav>
+    </article>
   );
 }

@@ -61,6 +61,8 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   const sapling=gl?island(227,true,false,true,true,terrain.material):terrain;
   await yieldTask();
   const stops=Array.from(container.parentElement.querySelectorAll("[data-stop]"));
+  const exploring=container.parentElement.classList.contains("project-islands");
+  const projectStops=stops.map(stop=>exploring || stop.dataset.stop==="projects");
   const sky=new Group();
   scene.add(sky,sun.target);
   const bare=island(341,true,false,false,!gl,terrain.material,!!gl);
@@ -68,7 +70,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   const groups=stops.map(({dataset:{stop}},i)=>{
     const group=new Group();
     scene.add(group);
-    if(i===0)group.add(terrain);
+    if(stop==="home")group.add(terrain);
     else if(stop==="about"){
       for(const [x,y,z,k] of [[-.65,.22,-.55,.79],[1.63,-.81,.57,.42],[-2,-1.21,1,.26]]){
         const piece=(k>.6?terrain:sapling).clone();
@@ -81,13 +83,13 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       const base=bare.clone();
       base.rotation.y=i*.59;
       group.add(base,landmark(stop,trim,!gl));
-      if(["education","ecogene-watch","research","campusloop","contact"].includes(stop)){
+      if(["education","projects","ecogene-watch","research","campusloop","contact"].includes(stop)){
         const grove=sapling.clone();
         grove.position.set(1.19,.21,-.83);
         grove.scale.set(.44,.76,.48);
         group.add(grove);
       }
-      if(i>=5&&i<=10)group.scale.setScalar(.71);
+      if(["sustainable-bharat","mithya-ai","dynamic-train-eta","campusloop","skills"].includes(stop))group.scale.setScalar(.71);
       if(stop==="contact")group.scale.setScalar(.73);
     }
     return group;
@@ -145,54 +147,111 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   let pixelRatio=devicePixelRatio;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   let frame=0,visible=true,disposed=false,dirty=true,progress=0;
-  let spacing=0, portrait=false, shadowIndex=-1;
+  let portrait=false, shadowIndex=-1;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>x*x*(3-2*x);
+  const folios=stops.map(stop=>stop.querySelector(".folio"));
+  const scales=groups.map(group=>group.scale.x);
   const offsets=new Float64Array(stops.length);
+  const ends=new Float64Array(stops.length);
+  const islandY=new Float64Array(stops.length);
+  const mobileCenter=.265;
   let layoutDirty=true;
   function measure(){
     const scroll=window.scrollY;
-    for(let i=0;i<stops.length;i++){
-      // Match the browser's scroll destination, including the sticky header.
-      const margin=parseFloat(getComputedStyle(stops[i]).scrollMarginTop)||0;
-      offsets[i]=Math.max(0,Math.round(stops[i].getBoundingClientRect().top+scroll-margin));
+    // Measure only on layout changes. On wide screens align to the copy's
+    // midpoint, on stacked layouts to the gap immediately above the heading.
+    for(let i=exploring?0:1;i<stops.length;i++){
+      // A destination occupies one screen. Its label can wrap without moving the island.
+      if(projectStops[i]){
+        const panel=stops[i].getBoundingClientRect();
+        offsets[i]=scroll+panel.top;
+        ends[i]=offsets[i]+Math.max(0,panel.height-height);
+        continue;
+      }
+      const box=folios[i].getBoundingClientRect();
+      if(stops[i].dataset.stop==="education"){
+        offsets[i]=scroll+stops[i].getBoundingClientRect().top;
+        ends[i]=Math.max(offsets[i],scroll+box.bottom-height*.76);
+        continue;
+      }
+      const gap=box.top-stops[i].getBoundingClientRect().top;
+      const anchor=portrait ? box.top-gap/2 : box.top+box.height/2;
+      const center=portrait ? mobileCenter : centerY;
+      const hold=portrait ? 0 : Math.max(0,box.height-height*.72)/2;
+      offsets[i]=scroll+anchor-height*center-hold;
+      // On tall displays the end of the document can arrive before the camera
+      // reaches the lighthouse. Make its final position reachable in that case.
+      if(stops[i].dataset.stop==="contact"){
+        offsets[i]=Math.min(offsets[i],document.documentElement.scrollHeight-height);
+      }
+      ends[i]=offsets[i]+2*hold;
     }
+    // On short phones let the profile clear the island before the first pan.
+    if(!exploring){
+      const profile=stops[0].querySelector(".sky-copy");
+      ends[0]=portrait && profile ? Math.max(0,profile.getBoundingClientRect().bottom+scroll-height*.52) : 0;
+    }
+    // Translate CSS pixels into world units at the island plane. Keep long
+    // desktop articles stationary through their middle, including open details.
+    const units=vertical*Math.hypot(1,.273)/height;
+    groups.forEach((group,i)=>{
+      if(i){
+        // The mobile camera also pans up from the hero to the first heading.
+        // Count that screen distance only once.
+        const pan=!exploring && portrait && i===1 ? (centerY-mobileCenter)*height : 0;
+        const spacing=offsets[i]-ends[i-1]-pan;
+        // A phone's browser bars can retract while the CSS layout uses svh.
+        const minimum=pan ? Math.min(.425*height,.74*width+36) : 0;
+        islandY[i]=islandY[i-1]-(pan ? Math.max(spacing,minimum) : spacing)*units;
+      }
+      group.position.y=islandY[i];
+      if(!renderer)return;
+      group.updateMatrixWorld(true);
+      for(const mesh of group.children){
+        bounds.get(mesh).copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).expandByScalar(.1);
+      }
+    });
+    shadowIndex=-1;
     layoutDirty=false;
   }
 
-  // Integrate a smoothstep velocity ramp at each end. Position, velocity
-  // and acceleration are continuous through both holds and direction changes.
-  function glide(u){
-    const ramp=.3;
-    const edge=Math.min(u,1-u);
-    const x=edge/ramp;
-    const area=edge<ramp ? ramp*x*x*x*(1-.5*x) : edge-.5*ramp;
-    const fraction=area/(1-ramp);
-    return u<.5 ? fraction : 1-fraction;
-  }
   function position(scroll){
     for(let i=1;i<offsets.length;i++){
-      const remaining=offsets[i]-scroll;
-      if(remaining>0){
-        // Never leave a long chapter early while its copy is still being read.
-        const span=Math.min(offsets[i]-offsets[i-1],height);
-        return i-1+glide(clamp(1-remaining/span));
+      if(scroll<offsets[i]){
+        const start=ends[i-1];
+        return i-1+clamp((scroll-start)/(offsets[i]-start));
       }
     }
     return stops.length-1;
   }
 
   function pose(t,orbit=0,travel=0){
-    const y=-spacing*t;
+    const from=Math.floor(t), fraction=t-from;
+    const start=islandY[from];
+    const span=start-islandY[Math.ceil(t)];
+    // Keep the neighbouring treetop or rocks outside the resting view. Only
+    // the inactive neighbour moves, outward from its measured culling bounds.
+    if(portrait && !exploring){
+      const clearance=Math.max(0,.47*vertical+islandY[1]);
+      groups[0].position.y=islandY[0]+clearance*smooth(clamp((t-.7)/.3));
+      groups[1].position.y=islandY[1]-clearance*smooth(clamp(1-t/.3));
+    }
+    // Counter perspective foreshortening between adjacent islands. The
+    // correction vanishes at each anchor and is identical in both directions.
+    // Bound the correction when an expanded certificate list spans many screens.
+    const correction=Math.min(.25*span/distance,.25);
+    const y=start-span*fraction*(1-correction*(1-fraction));
     const index=Math.round(t);
-    const shift=clamp(t);
+    const shift=exploring?1:clamp(t);
     // Evaluate the same rail in either direction, with no accumulated rotations.
     const angle=.13*Math.sin(t*1.72)*shift+.048*orbit;
     const phase=Math.sin(t*Math.PI)**2;
     const radius=distance*(1-.018*orbit+.016*phase);
     camera.position.set(radius*Math.sin(angle),y+distance*(.17+.103*shift)+.14*orbit,radius*Math.cos(angle));
     camera.lookAt(.05*orbit,y+.17-.05*orbit,0);
-    const cy=portrait?centerY+(.314-centerY)*shift:centerY;
+    const projectWeight=Number(projectStops[from])*(1-fraction)+Number(projectStops[Math.ceil(t)])*fraction;
+    const cy=portrait?centerY+(mobileCenter-centerY)*shift+.083*projectWeight:centerY;
     if(cy!==viewCenter){
       viewCenter=cy;
       camera.setViewOffset(width,height,(.5-centerX)*width,(.5-cy)*height,width,height);
@@ -227,8 +286,8 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       groups.forEach((group,i)=>{
         for(const mesh of group.children)mesh.castShadow=i===index&&mesh.material!==stone;
       });
-      sun.position.y=7-index*spacing;
-      sun.target.position.y=-index*spacing;
+      sun.position.y=7+groups[index].position.y;
+      sun.target.position.y=groups[index].position.y;
       if(renderer)renderer.shadowMap.needsUpdate=true;
     }
   }
@@ -239,21 +298,16 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(!width||!height)return;
     portrait=getComputedStyle(container).getPropertyValue("--stacked").trim()==="1";
     centerX=portrait ? .5 : .728;
-    centerY=portrait ? .716 : .51;
+    centerY=portrait ? .765 : .51;
+    if(!exploring)groups[0].scale.setScalar(portrait ? .82 : 1);
+    groups.forEach((group,i)=>{
+      if(projectStops[i])group.scale.setScalar(scales[i]*(portrait ? .94 : 1));
+    });
     vertical=portrait?Math.max(14.2,7.2*height/width):Math.max(8.75,13.25*height/width);
     distance=vertical/(2*Math.tan(Math.PI/10));
     viewCenter=undefined;
     scene.fog.density=.199/distance;
-    spacing=vertical*(portrait?.985:.89);
-    groups.forEach((group,i)=>{
-      group.position.y=-i*spacing;
-      if(!renderer)return;
-      group.updateMatrixWorld(true);
-      for(const mesh of group.children){
-        bounds.get(mesh).copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).expandByScalar(.1);
-      }
-    });
-    shadowIndex=-1;
+    measure();
     sky.position.set(0,0,0);
     pose(0);
     function place(obj,x,y,depth){
@@ -315,9 +369,6 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     return true;
   }
   let lastOrbit,lastStatic,lastTravel;
-  // Smooth discrete wheel steps for a few frames. Bound the visual error so
-  // rapid input cannot build a queue. Native document scroll is never altered.
-  let sample=0,lastTime=0;
   function draw(now=performance.now()) {
     frame=0;
     if(!visible||document.hidden||disposed)return;
@@ -325,27 +376,15 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(changed){ resize(); dirty=false; }
     const staticView=motion.matches||!renderer;
     if(!width||!height)return;
-    const reset=layoutDirty||changed||staticView!==lastStatic;
-    if(layoutDirty||changed)measure();
-    const target=Math.max(0,window.scrollY);
-    const delta=target-sample;
-    const elapsed=now-lastTime;
-    const dt=elapsed>80 ? 1000/60 : Math.max(1,elapsed);
-    lastTime=now;
-    if(reset||staticView||Math.abs(delta)>=height*.75){
-      sample=target;
-    }else{
-      const tail=Math.max(0,Math.abs(delta)-1)*Math.exp(-dt/18);
-      sample=target-Math.sign(delta)*Math.min(height*.045,tail);
-      if(sample!==target)request();
-    }
-    const scroll=sample;
+    const remeasured=layoutDirty;
+    if(layoutDirty)measure();
+    const scroll=Math.max(0,window.scrollY);
     const path=position(scroll);
     const next=staticView?Math.round(path):path;
-    const orbit=staticView?0:smooth(clamp((scroll-offsets[0])/height))*Math.max(0,1-next);
+    const orbit=staticView||exploring?0:smooth(clamp((scroll-offsets[0])/height))*Math.max(0,1-next);
     const travel=staticView?0:Math.max(0,scroll)/height;
     const lightingChanged=illuminate(now);
-    if(!changed && !lightingChanged && lastTravel===travel && progress===next && lastOrbit===orbit && lastStatic===staticView)return;
+    if(!changed && !remeasured && !lightingChanged && lastTravel===travel && progress===next && lastOrbit===orbit && lastStatic===staticView)return;
     lastOrbit=orbit;
     lastStatic=staticView;
     progress=next;
@@ -424,6 +463,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     observer.observe(container);
     sizes.observe(container);
     stops.forEach(stop=>sizes.observe(stop));
+    folios.forEach(folio=>{ if(folio)sizes.observe(folio); });
     window.addEventListener("scroll",request,{passive:true});
     window.addEventListener("resize",invalidate);
     motion.addEventListener("change",request);
