@@ -1,3 +1,25 @@
+/**
+ * @typedef {Object} Project
+ * @property {string} id
+ * @property {string} slug
+ * @property {string} title
+ * @property {string} shortTitle
+ * @property {string} status
+ * @property {string} description
+ * @property {string} limit
+ * @property {boolean} [draft]
+ * @property {boolean} [featured]
+ * @property {string} [highlight]
+ * @property {string} [preview]
+ * @property {string} [implementation]
+ * @property {string} [contribution]
+ * @property {string[]} technologies
+ * @property {string[]} [flow]
+ * @property {string | null} githubUrl
+ * @property {string | null} demoUrl
+ */
+
+/** @type {Project[]} */
 const projects = [
   {
     "id": "ecogene-watch",

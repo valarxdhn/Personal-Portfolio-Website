@@ -1,3 +1,4 @@
+/** @param {{ paper: import("@/data/research").Paper, conference: import("@/data/research").ConferencePresentation }} props */
 export default function ResearchCard({ paper, conference }) {
   return (
     <article className="paper">

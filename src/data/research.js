@@ -1,3 +1,19 @@
+/**
+ * @typedef {Object} Paper
+ * @property {string} id
+ * @property {string} title
+ * @property {string} journal
+ * @property {string} journalShort
+ * @property {string} year
+ * @property {string} volume
+ * @property {string} pages
+ * @property {string} paperId
+ * @property {string} authorsCount
+ * @property {string} publicationUrl
+ * @property {string} summary
+ */
+
+/** @type {Paper} */
 export const publishedPaper = {
   id: "ijirt-206803",
   title:
@@ -13,6 +29,19 @@ export const publishedPaper = {
   summary: "The proposed system explains dropout risk estimates, sends SMS alerts and suggests government schemes for rural students.",
 };
 
+/**
+ * @typedef {Object} ConferencePresentation
+ * @property {string} id
+ * @property {string} status
+ * @property {string} type
+ * @property {string} title
+ * @property {string} conference
+ * @property {string} institution
+ * @property {string} dates
+ * @property {string} certificateUrl
+ */
+
+/** @type {ConferencePresentation} */
 export const conferencePresentation = {
   id: "intl-conference-presentation",
   status: "Presented",

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
+/** @typedef {import("@/data/projects").Project} Project */
+/** @param {{ project: Project, previous?: Project, next?: Project }} props */
 export default function ProjectCard({ project, previous, next }) {
   const { slug, title, shortTitle } = project;
   const name = shortTitle || title;

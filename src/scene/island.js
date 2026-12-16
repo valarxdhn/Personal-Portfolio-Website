@@ -8,6 +8,11 @@ const V = (x,y,z) => new Vector3(x,y,z);
 const tau = Math.PI * 2;
 
 // Bake the strata, grass, branches and leaves into a single static mesh.
+/**
+ * @param {number} seed
+ * @param {{compact?: boolean, distant?: boolean, lightMesh?: boolean,
+ *   material?: MeshLambertMaterial, sceneName?: string}} [options]
+ */
 export function island(seed, {compact=false, distant=false, lightMesh=false, material=null, sceneName}={}) {
   const random = randomSource(seed);
   const jitter = () => random() * 2 - 1;

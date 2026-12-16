@@ -210,12 +210,14 @@ export function buildHeadland({random,compact,lightMesh,triangle,limb,sceneName}
     }
   }
   let joint=trunk;
-  for(const [dx,dy,dz,w,r,branches] of [
+  /** @type {[number,number,number,number,number,[number,number,number][]][]} */
+  const trunkSegments=[
     [-.055,.39,.02,.195,.14,[]],
     [.15,.27,-.05,.148,.117,[[-.61,.19,.14],[.54,.14,.26]]],
     [.11,.29,.01,.12,.092,[[-.42,.32,-.33],[.36,.32,-.36],[.08,.29,.41]]],
     [-.085,.26,.04,.095,.062,[[-.24,.29,.08],[.23,.23,.05]]]
-  ]){
+  ];
+  for(const [dx,dy,dz,w,r,branches] of trunkSegments){
     const end=joint.clone().add(v(dx,dy,dz));
     wood(joint,end,w,r,v(-.04,.018,.024));
     joint=end;

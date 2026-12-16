@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 
+/** @param {{ certificate: import("@/data/certificates").Certificate }} props */
 export default function CertificateCard({ certificate }) {
   const [opened, setOpened] = useState(false);
   const [preview, setPreview] = useState("loading");

@@ -8,6 +8,10 @@ import { ArrowUp, Menu, Moon, Sun, X } from "lucide-react";
 
 import { personalData } from "@/data/personal";
 
+// React 18 forwards inert as an HTML attribute when given an empty string.
+/** @type {Record<string, string>} */
+const closedDrawerAttributes = { inert: "" };
+
 const navSections = [
   { id: "about", name: "About", href: "#about" },
   { id: "projects", name: "Projects", href: "#projects" },
@@ -205,7 +209,7 @@ export default function Navbar() {
         </button>
       </div>
       <nav id="mobile-links" aria-label="Mobile" className="mobile-drawer-menu"
-        inert={mobileMenuOpen ? undefined : ""}>
+        {...(!mobileMenuOpen && closedDrawerAttributes)}>
         {sectionLinks()}
       </nav>
     </header>

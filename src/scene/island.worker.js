@@ -9,5 +9,5 @@ self.onmessage = ({ data: { name, compact, lightMesh } }) => {
     attributes[key] = { array, itemSize };
     buffers.push(array.buffer);
   }
-  self.postMessage({ name, attributes }, buffers);
+  self.postMessage({ name, attributes }, { transfer: buffers });
 };

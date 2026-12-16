@@ -1,7 +1,7 @@
 import { addSpring } from "./spring";
 import { createFlock } from "./flock";
 import {
-  BufferAttribute, BufferGeometry, Mesh, Color, Group, Scene, PerspectiveCamera, WebGLRenderer, DirectionalLight, HemisphereLight, FogExp2,
+  BufferAttribute, BufferGeometry, Mesh, InstancedMesh, Points, Color, Group, Scene, PerspectiveCamera, WebGLRenderer, DirectionalLight, HemisphereLight, FogExp2,
   Vector3, Box3, Frustum, Matrix4, DoubleSide, MeshLambertMaterial, PCFShadowMap
 } from "three";
 import { island, landscapeMesh } from "./island";
@@ -19,7 +19,8 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
   const gl=!stillOnly && canvas.getContext("webgl2",{alpha:true, antialias:true, powerPreference:"low-power"});
   const compact=!gl || container.clientWidth<800 || navigator.hardwareConcurrency<=4;
   const scene=new Scene();
-  scene.fog=new FogExp2(0xc6e0f3,.016);
+  const fog=new FogExp2(0xc6e0f3,.016);
+  scene.fog=fog;
   const camera=new PerspectiveCamera(36,1,.2,160);
   const sun=new DirectionalLight(0xffe4b6,3.4);
   sun.position.set(-5,7,3);
@@ -344,7 +345,7 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
     windStrength.value=weight*(.72+.28*Math.sin(seconds*.59));
     breeze.value=.046*Math.sin(travel*3.7)+.012*Math.sin(travel*7.1)
       +windStrength.value*(.055*Math.sin(seconds*1.38)+.018*Math.sin(seconds*2.27));
-    scene.fog.density=(.199+.035*phase)/distance;
+    fog.density=(.199+.035*phase)/distance;
     fly?.(travel,width,height,centerX,cy,distance,vertical,portrait,shift,seconds,weight,birdLine);
     if(renderer){
       updateBanks(camera,travel,seconds,weight,px);
@@ -395,7 +396,7 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
       : Math.max(8.1*height/Math.max(height-header,height*.65),14/aspect);
     distance=vertical/(2*Math.tan(Math.PI/10));
     viewCenter=undefined;
-    scene.fog.density=.199/distance;
+    fog.density=.199/distance;
     measure();
     sky.position.set(0,0,0);
     // Lay out the sky against a fixed reference, without moving the live camera.
@@ -435,7 +436,7 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
   const root=document.documentElement;
   const preference=()=>Number(root.hasAttribute("data-night"));
   const daylight=sun.color.clone(),moonlight=new Color(0xd9edfa);
-  const dayFog=scene.fog.color.clone(),nightFog=new Color(0x244f70);
+  const dayFog=fog.color.clone(),nightFog=new Color(0x244f70);
   const white=new Color(0xffffff),cloudShade=new Color(0x42698a);
   let goal=preference(),start=goal,started=0,lastLight=-1;
   night.value=goal;
@@ -455,7 +456,7 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
     night.value=lastLight=level;
     ambient.intensity=1.44-.94*level;
     sun.color.lerpColors(daylight,moonlight,level);
-    scene.fog.color.lerpColors(dayFog,nightFog,level);
+    fog.color.lerpColors(dayFog,nightFog,level);
     if(cloudMaterial)cloudMaterial.color.lerpColors(white,cloudShade,level);
     return true;
   }
@@ -594,11 +595,12 @@ export function createWorld(container, signal, stillOnly, atlas, onContextLost) 
     canvas.removeEventListener("webglcontextlost",lost);
     signal.removeEventListener("abort",cleanup);
     cancelAnimationFrame(frame);
+    /** @type {Set<{dispose(): void}>} */
     const resources=new Set([trim]);
     if(grain)resources.add(grain);
     scene.traverse(obj=>{
-      if(obj.isInstancedMesh)obj.dispose();
-      if(obj.isMesh||obj.isPoints) {
+      if(obj instanceof InstancedMesh)obj.dispose();
+      if(obj instanceof Mesh||obj instanceof Points) {
         resources.add(obj.geometry);
         resources.add(obj.material);
         if(obj.material.map)resources.add(obj.material.map);

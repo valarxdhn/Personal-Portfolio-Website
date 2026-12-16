@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { prepareClouds } from "./prepareClouds";
-import { createWorld } from "./world";
+import { prepareClouds } from "@/scene/prepareClouds";
+import { createWorld } from "@/scene/world";
 
 // A static layout dependency lets Next emit scene scripts in the initial HTML.
 export default function SkyScene({ children }) {

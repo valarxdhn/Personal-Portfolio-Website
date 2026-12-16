@@ -1,7 +1,7 @@
 import "./globals.css";
-import SkyScene from "@/components/sky/SkyScene";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SkyScene from "@/components/layout/SkyScene";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 
 
 export const metadata = {

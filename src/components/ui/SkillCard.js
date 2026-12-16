@@ -1,5 +1,6 @@
 import { projectsData } from "@/data/projects";
 
+/** @param {{ category: import("@/data/skills").SkillCategory }} props */
 export default function SkillCard({ category }) {
   const examples = projectsData.filter(project => category.projects.includes(project.slug));
   return (

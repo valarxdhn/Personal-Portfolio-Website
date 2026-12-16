@@ -1,122 +1,76 @@
-# Dhanush – Personal Portfolio Website
+# Dhanush’s portfolio
 
-A production-ready, accessible, and responsive developer portfolio built with **Next.js (App Router)** and **React**.
+Dhanush’s portfolio presents his software projects, education, skills, research and certificates through a scroll-driven tour of floating islands.
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Framework: Next.js](https://img.shields.io/badge/Framework-Next.js%2014-black.svg)
-![Styling: Modern CSS](https://img.shields.io/badge/Styling-Custom%20CSS-blueviolet.svg)
+[Live demo](https://personal-portfolio-website-self-ten.vercel.app/)
 
----
+## Features
 
-## 👨‍💻 About Dhanush
+- The homepage and `/projects` share a persistent Three.js canvas. The current island renders first, and a Web Worker prepares nearby islands.
+- A day/night toggle saves the visitor’s preference in local storage. The scene supports reduced motion and a Canvas 2D fallback.
+- Each published project has a statically generated case study at `/projects/[slug]`. Projects marked `draft` are excluded.
+- The education timeline includes certificate previews and PDF downloads. The research section links to the paper and presentation certificate.
+- The résumé request link pre-fills the contact form.
 
-- **Role:** Computer Science Engineering Student
-- **College:** Sahyadri College of Engineering and Management
-- **Location:** Mangalore, Karnataka, India
-- **Degree:** Bachelor of Engineering – Computer Science and Engineering
-- **Academic Standing:** First-Year CGPA: **8.85 / 10.0**
-- **Research:** Published in *International Journal of Innovative Research in Technology (IJIRT)* (2026, Vol. 13, Paper ID: 206803)
+## Tech stack
 
----
+The app uses JavaScript and JSX, Next.js `^14.2.18` (App Router), React and React DOM `^18.3.1`, Three.js `0.187.0`, Lucide React `^0.460.0` and CSS. TypeScript checks JavaScript and JSDoc types without emitting files. Vercel hosts the site.
 
-## 🚀 Key Features
+## Project structure
 
-1. **Seven Main Application Routes:**
-   - `/`: Landing page with profile showcase, highlights, and quick CTAs.
-   - `/about`: Academic narrative, educational breakdown, and engineering philosophy.
-   - `/projects`: Featured projects gallery with interactive category filters.
-   - `/projects/[slug]`: Deep-dive detail pages for each project:
-     - `dynamic-train-eta`
-     - `sustainable-bharat`
-     - `campusloop`
-   - `/experience`: Transparent technical activities, hackathon involvement, and project collaboration.
-   - `/skills`: Confirmed technical skills organized by category (C, C++, Python, Java, Supabase, Git, GitHub).
-   - `/achievements`: Published IJIRT research paper, international conference presentation, certifications, and academic milestones.
-   - `/contact`: Interactive validated contact form with server-side API integration.
-
-2. **UI/UX Design System:**
-   - Premium developer dark palette (Deep navy `#0a0f1d`, Dark charcoal `#111827`, Electric blue accent `#3b82f6`).
-   - Dynamic light theme toggle (`[data-theme="light"]`) with persistent `localStorage` preference.
-   - Accessible keyboard focus rings (`:focus-visible`) and reduced motion support (`prefers-reduced-motion: reduce`).
-   - Responsive layouts optimized across mobile (320px–480px), tablet (768px–1024px), and desktop (1280px+).
-
-3. **Centralized Data Architecture:**
-   - No hardcoded personal or project details duplicated across pages.
-   - Centralized data modules in `src/data/` (`personal.js`, `education.js`, `projects.js`, `skills.js`, `research.js`, `achievements.js`, `social.js`).
-
-4. **SEO & Discoverability:**
-   - Dynamic sitemap generation (`/sitemap.xml`) via Next.js metadata routes.
-   - Crawler directives (`/robots.txt`).
-   - Full Open Graph metadata and semantic HTML5 hierarchy.
-
----
-
-## 🛠️ Tech Stack
-
-- **Framework:** [Next.js 14](https://nextjs.org/) (App Router, JavaScript)
-- **Library:** [React 18](https://react.dev/)
-- **Styling:** Custom Modular CSS & CSS Variables (zero bloat, pure responsive CSS)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Deployment:** [Vercel](https://vercel.com/)
-- **Version Control:** Git & GitHub
-
----
-
-## 💻 Local Development
-
-### Prerequisites
-- Node.js (v18.17.0 or newer)
-- npm (v9.0.0 or newer)
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/valarxdhn/Personal-Portfolio-Website.git
-   cd Personal-Portfolio-Website
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## 📦 Building for Production
-
-To create an optimized production build:
-
-```bash
-npm run build
-npm run start
+```text
+src/
+  app/                  Routes, root layout, metadata and CSS
+    api/contact/        Delivery mode and contact submissions
+    projects/           Island tour and [slug] case studies
+  components/
+    layout/             Navbar, Footer and SkyScene
+    sections/           Homepage sections, timeline and contact form
+    ui/                 Buttons, cards, headings and certificate dialog
+  data/                 Portfolio content and JSDoc data types
+  scene/                Camera, procedural geometry, workers and renderers
+  shaders/              Audio wordmark source
+public/
+  certificates/         PDFs and WebP previews
+  fonts/                Local fonts and licenses
+  images/               Portrait, icons, project screenshots and sky artwork
+docs/archive/           Earlier audits and implementation reports
+tests/                  Node.js tests
+vendor/                 Original wordmark assets
 ```
 
----
+## Local development
 
-## ☁️ Deploying to Vercel
+Use Node.js with npm. The repository includes `package-lock.json`.
 
-1. Push your repository to GitHub:
-   ```bash
-   git push origin main
-   ```
-2. Navigate to [Vercel Dashboard](https://vercel.com/dashboard) and click **"Add New..." > "Project"**.
-3. Import `valarxdhn/Personal-Portfolio-Website`.
-4. Framework preset will automatically detect **Next.js**.
-5. *(Optional)* Configure environment variables if integrating a third-party email service:
-   - `CONTACT_EMAIL_API_KEY`: API key for email delivery (e.g. Resend, SendGrid)
-   - `CONTACT_RECIPIENT_EMAIL`: Your destination inbox (e.g. `dhanush.cse.dev@gmail.com`)
-6. Click **Deploy**. Vercel will build and host your portfolio with instant edge caching.
+```sh
+git clone https://github.com/valarxdhn/Personal-Portfolio-Website.git
+cd Personal-Portfolio-Website
+npm install
+npm run dev
+```
 
----
+Open [localhost:3000](http://localhost:3000). No environment variables are required to browse the site.
 
-## 📄 License
+Stop the development server before running the checks and previewing the production build.
 
-This project is open-source under the [MIT License](LICENSE).
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+## Deployment and contact settings
+
+Deploy the repository root to Vercel as a Next.js project using `npm run build`. Configure email delivery in Vercel’s environment settings or in `.env.local` for development. See [`.env.example`](.env.example) for sample values.
+
+| Variable | Purpose |
+| --- | --- |
+| `CONTACT_EMAIL_API_KEY` | Resend API key. Leave empty to open an email draft by default. Replace the example placeholder before testing delivery. |
+| `CONTACT_FROM_EMAIL` | Overrides the sender address for Resend. |
+| `CONTACT_RECIPIENT_EMAIL` | Overrides the destination inbox. |
+| `CONTACT_LOCAL_INBOX` | Set to `1` without an API key to save local submissions in `../portfolio-inbox/`. Disabled on Vercel. |
+
+`GET /api/contact` reports the active delivery mode without sending a message. The example lists `NEXT_PUBLIC_SITE_URL`, but the layout, sitemap and robots metadata use the site URL defined in source.

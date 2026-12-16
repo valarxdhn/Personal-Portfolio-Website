@@ -1,3 +1,22 @@
+/**
+ * @typedef {Object} Certificate
+ * @property {string} id
+ * @property {string} title
+ * @property {string} issuer
+ * @property {string} category
+ * @property {string} issueDate
+ * @property {string} description
+ * @property {string} type
+ * @property {string | null} completionDate
+ * @property {string | null} credentialId
+ * @property {string | null} verificationUrl
+ * @property {string[]} skills
+ * @property {string} fileUrl
+ * @property {string} previewUrl
+ * @property {boolean} featured
+ */
+
+/** @type {Certificate[]} */
 export const certificatesData = [
   {
     id: "infosys-java-fundamentals",

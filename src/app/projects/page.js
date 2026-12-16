@@ -1,6 +1,6 @@
 import "../flight.css";
 import "../islands.css";
-import ProjectCard from "@/components/ProjectCard";
+import ProjectCard from "@/components/ui/ProjectCard";
 import { projectsData } from "@/data/projects";
 
 export const metadata = {

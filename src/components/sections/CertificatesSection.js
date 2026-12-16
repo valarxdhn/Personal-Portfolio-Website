@@ -1,4 +1,4 @@
-import CertificateCard from "./CertificateCard";
+import CertificateCard from "@/components/ui/CertificateCard";
 import { certificatesData } from "@/data/certificates";
 
 export default function CertificatesSection() {

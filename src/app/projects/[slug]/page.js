@@ -7,7 +7,7 @@ import {
   ExternalLink,
   Code2,
 } from "lucide-react";
-import Button from "@/components/Button";
+import Button from "@/components/ui/Button";
 import { projectsData } from "@/data/projects";
 
 export function generateStaticParams() {

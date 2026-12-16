@@ -1,3 +1,12 @@
+/**
+ * @typedef {Object} SkillCategory
+ * @property {string} name
+ * @property {string} description
+ * @property {string[]} projects
+ * @property {{name: string, icon: string}[]} skills
+ */
+
+/** @type {SkillCategory[]} */
 export const skillCategories = [
   {
     "name": "Implemented in projects",

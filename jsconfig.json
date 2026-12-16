@@ -2,7 +2,27 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
-    }
-  }
+      "@/*": [
+        "./src/*"
+      ]
+    },
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": [
+    "next.config.js",
+    "src/app/**/*",
+    "src/components/layout/**/*",
+    "src/components/sections/**/*",
+    "src/components/ui/**/*",
+    "src/data/**/*",
+    "src/scene/**/*",
+    "src/**/*.d.ts"
+  ]
 }

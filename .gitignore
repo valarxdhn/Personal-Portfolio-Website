@@ -1,39 +1,28 @@
-# dependencies
-/node_modules
-/.pnp
+# Dependencies and build output
+node_modules/
+.pnp/
 .pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-scratch/
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env*.local
-.env
-
-# data submissions
-src/data/inquiries.json
-
-# typescript
+.next/
+out/
+build/
+coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# Local settings and credentials
 .env*
+!.env.example
+.vercel/
+*.pem
+
+# Local data and work files
+src/data/inquiries.json
 public/documents/resume.pdf
+public/resume/*.pdf
+scratch/
+
+# Logs and operating system files
+*.log
+*.log.*
+.DS_Store
+Thumbs.db

@@ -222,6 +222,7 @@ export function landscape(name,{random,triangle,limb,ground,stone,meadow,compact
     turn(x,z,[[-.05,1.14],[.48,1.14],[.48,0]],0x867c69);
     turn(x,z,[[.48,.93],[1.32,.93],[1.32,0]],limestone);
     turn(x,z,[[1.27,1.02],[1.39,1.02],[1.39,0]],slate);
+    /** @type {[number, number][]} */
     const dome=Array.from({length:13},(_,i)=>[1.38+.91*Math.sin(tau*i/48),.94*Math.cos(tau*i/48)]);
     turn(x,z,dome,0x507c79);
     for(let i=0;i<16;i++){

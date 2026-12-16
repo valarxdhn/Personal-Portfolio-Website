@@ -1,5 +1,11 @@
 import Link from "next/link";
 
+/**
+ * @param {React.HTMLAttributes<HTMLElement> & {
+ *   href?: string, variant?: string, size?: string, isExternal?: boolean,
+ *   disabled?: boolean, type?: "button" | "submit" | "reset"
+ * }} props
+ */
 export default function Button({
   children,
   href,

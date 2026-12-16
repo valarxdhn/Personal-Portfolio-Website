@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Send, Mail, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
-import Button from "./Button";
+import Button from "@/components/ui/Button";
 import { personalData } from "@/data/personal";
 
 export default function ContactForm() {
@@ -30,7 +30,7 @@ export default function ContactForm() {
     botcheck: "",
   });
 
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState(/** @type {Partial<typeof formData>} */ ({}));
   const [status, setStatus] = useState("idle");
   useEffect(() => {
     function prepareRequest() {

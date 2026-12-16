@@ -5,7 +5,7 @@ import { Check, Copy } from "lucide-react";
 
 export default function CopyEmail({ email }) {
   const [status, setStatus] = useState("idle");
-  const timer = useRef();
+  const timer = useRef(/** @type {ReturnType<typeof setTimeout> | undefined} */ (undefined));
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {

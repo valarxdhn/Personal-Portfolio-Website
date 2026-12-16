@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Home, Compass } from "lucide-react";
-import Button from "@/components/Button";
+import Button from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
