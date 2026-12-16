@@ -44,6 +44,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="preload" as="font" href="/fonts/inter.woff2" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" as="font" href="/fonts/playfair-display.woff2" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html:
           "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}"
         }} />

@@ -65,6 +65,7 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const header = useRef(null);
   const menuButton = useRef(null);
   const progress = useRef(null);
   const backToTop = useRef(null);
@@ -73,7 +74,21 @@ export default function Navbar() {
     const sections = navSections.map(item => document.getElementById(item.id)).filter(Boolean);
     let lastSection, offsets, bottom, projectsTop, footerTop;
     const footer = document.querySelector("body > footer");
+    const bar = header.current;
+    let pivot = Math.max(0, window.scrollY);
+    bar.removeAttribute("data-hidden");
     function updateSection() {
+      // Clamp rubber-band scrolling. A short downward threshold filters touch jitter.
+      const position = Math.max(0, Math.min(window.scrollY, bottom + 2));
+      if (mobileMenuOpen || position <= 0 || position < pivot) {
+        bar.removeAttribute("data-hidden");
+        pivot = position;
+      } else if (position - pivot >= 12) {
+        bar.setAttribute("data-hidden", "");
+        pivot = position;
+      } else if (bar.hasAttribute("data-hidden")) {
+        pivot = position;
+      }
       if (pathname !== "/") return;
       const y = window.scrollY;
       const fraction = Math.max(0, Math.min(1, y / Math.max(1, bottom + 2)));
@@ -164,7 +179,7 @@ export default function Navbar() {
 
   return (
     <>
-    <header className="sky-nav" data-open={mobileMenuOpen || undefined}
+    <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}
       data-hero={pathname === "/" && activeSection === "home" ? "" : undefined}>
       <div className="container">
         <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}

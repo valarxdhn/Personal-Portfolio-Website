@@ -69,27 +69,57 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   const projectStops=stops.map(stop=>exploring || stop.dataset.stop==="projects");
   const sky=new Group();
   scene.add(sky,sun.target);
-  // Build one batched mesh per destination. Yield between landscapes so the
-  // page remains interactive while the geometry is being prepared.
-  const groups=[];
-  for(const stop of stops){
-    const sceneName=stop.dataset.stop;
+  // Keep every scroll anchor, but build only the landscapes in view first.
+  const groups=stops.map(stop=>{
     const group=new Group();
-    const seed=Array.from(sceneName).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,227);
-    const mesh=sceneName==="home"?terrain:island(seed,{compact,lightMesh:!gl,material:trim,sceneName});
-    group.add(mesh);
-    group.scale.setScalar(sceneName==="home"?1:.91);
-    groups.push(group);
+    if(stop.dataset.stop==="home")group.add(terrain);
+    else group.scale.setScalar(.91);
     scene.add(group);
-    await yieldTask();
+    return group;
+  });
+  const bounds=new Map();
+  function updateBounds(mesh){
+    if(!gl)return;
+    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+    if(!bounds.has(mesh))bounds.set(mesh,new Box3());
+    bounds.get(mesh).copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).expandByScalar(.1);
+  }
+  function ensureIsland(index){
+    const group=groups[index];
+    if(!group||group.children.length)return;
+    const sceneName=stops[index].dataset.stop;
+    const seed=Array.from(sceneName).reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,227);
+    const mesh=island(seed,{compact,lightMesh:!gl,material:trim,sceneName});
+    mesh.castShadow=index===shadowIndex;
+    group.add(mesh);
+    group.updateMatrixWorld(true);
+    updateBounds(mesh);
+  }
+  // Prepare neighbours between frames. A jump to a link bypasses the queue.
+  let idle=null;
+  function prefetch(){
+    idle=null;
+    if(disposed||!visible||document.hidden)return;
+    const index=Math.round(progress);
+    for(let d=1;d<groups.length;d++){
+      for(const i of [index+d,index-d]){
+        if(!groups[i]||groups[i].children.length)continue;
+        ensureIsland(i);
+        queueIsland();
+        return;
+      }
+    }
+  }
+  function queueIsland(){
+    if(idle!==null||groups.every(g=>g.children.length))return;
+    idle=window.requestIdleCallback ? window.requestIdleCallback(prefetch,{timeout:350}) : setTimeout(prefetch,75);
   }
   const far=island(71,{compact:true,distant:true});
   const other=far.clone();
   other.rotation.y=2.2;
   sky.add(far,other);
-  const tiles=await atlas;
   if(signal.aborted)return;
-  const {layers:banks,update:updateBanks,material:cloudMaterial}=await clouds(sky,compact,!!gl,yieldTask,tiles);
+  const {layers:banks,update:updateBanks,material:cloudMaterial,finishClouds}=await clouds(sky,compact,!!gl,yieldTask,atlas);
   if(gl && gl.isContextLost())throw new Error("WebGL lost during setup");
   const renderer=gl?new WebGLRenderer({canvas,context:gl,alpha:true,antialias:true}):null;
   if(renderer){
@@ -106,13 +136,6 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   }
 
   const frustum=new Frustum(),projection=new Matrix4();
-  const bounds=new Map();
-  // The enclosing spheres of broad islands extend well beyond the actual
-  // treetops. Cull the non-shadow-casting neighbour against its world AABB.
-  if(gl)for(const group of groups)for(const mesh of group.children){
-    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-    bounds.set(mesh,new Box3());
-  }
   let width,height,centerX,centerY,distance,vertical,viewCenter;
   let pixelRatio=devicePixelRatio;
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -183,7 +206,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
       if(!renderer)return;
       group.updateMatrixWorld(true);
       for(const mesh of group.children){
-        bounds.get(mesh).copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld).expandByScalar(.1);
+        updateBounds(mesh);
       }
     });
     shadowIndex=-1;
@@ -418,7 +441,10 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     lastStatic=staticView;
     progress=next;
     lastTravel=travel;
+    ensureIsland(Math.floor(progress));
+    ensureIsland(Math.ceil(progress));
     pose(progress,orbit,travel,weight);
+    queueIsland();
     sun.intensity=3.4-2.29*night.value+weight*.055*Math.sin(seconds*.57);
     if(renderer)renderer.render(scene,camera);
     else paintStill(night.value);
@@ -429,7 +455,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   }
   const observer=new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
-    if(visible)request();
+    if(visible){request();queueIsland();}
     else pause();
   });
   function invalidate(){
@@ -449,7 +475,7 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
   }
   function resume(){
     if(document.hidden)pause();
-    else { layoutDirty=true; request(); }
+    else { layoutDirty=true; request(); queueIsland(); }
   }
 
   function lost(event){
@@ -458,9 +484,15 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     if(signal.aborted)return;
     createWorld(container,signal,true).catch(()=>{if(!signal.aborted)container.dataset.unavailable="true";});
   }
+  const cloudController=new AbortController();
   function cleanup(){
     if(disposed)return;
     disposed=true;
+    cloudController.abort();
+    if(idle!==null){
+      if(window.requestIdleCallback)window.cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    }
     observer.disconnect();
     sizes.disconnect();
     theme.disconnect();
@@ -510,6 +542,16 @@ export async function createWorld(container, signal, stillOnly=false, atlas=null
     }
     document.addEventListener("visibilitychange",resume);
     draw();
+    if(finishClouds){
+      finishClouds(cloudController.signal).then(()=>{
+        if(disposed)return;
+        // Redraw even on a stationary project or a reduced-motion device.
+        lastStatic=undefined;
+        request();
+      }).catch(error=>{
+        if(!disposed)console.warn("Cloud texture unavailable",error);
+      });
+    }
     if(gl && gl.isContextLost())throw new Error("WebGL lost during first frame");
   } catch(error) {
     cleanup();

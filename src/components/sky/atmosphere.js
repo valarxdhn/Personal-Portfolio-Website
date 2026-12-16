@@ -30,8 +30,7 @@ export function mineralTexture() {
 // put the three procedural maps side by side, at their original texel density.
 export async function clouds(scene,compact,webgl,yieldTask,tiles) {
   const size=compact?256:384;
-  // The viewport can change while the lazy bundle downloads.
-  if(tiles && tiles[0].length!==size*size*3)tiles=null;
+
   const random=randomSource(250);
   const maps=[];
   const atlas=webgl?surface(size):null;
@@ -39,13 +38,20 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
     atlas.canvas.width=size*3;
     atlas.canvas.height=size*.75;
   }
-  for(const seed of seeds){
-    const ctx=atlas||surface(size);
-    const pixels=tiles?.[maps.length]??cloudPixels(seed,size,ctx.canvas.height);
-    ctx.putImageData(new ImageData(pixels,size),atlas?maps.length*size:0,0);
-    maps.push(ctx.canvas);
-    if(!tiles)await yieldTask();
+  async function paintAtlas(pixelsByTile){
+    // A resize or orientation change can invalidate the worker's resolution.
+    if(pixelsByTile?.[0]?.length!==size*size*3)pixelsByTile=null;
+    for(const seed of seeds){
+      const ctx=atlas||surface(size);
+      const pixels=pixelsByTile?.[maps.length]??cloudPixels(seed,size,ctx.canvas.height);
+      ctx.putImageData(new ImageData(pixels,size),atlas?maps.length*size:0,0);
+      maps.push(ctx.canvas);
+      if(!pixelsByTile)await yieldTask();
+    }
   }
+  // Keep the 2D fallback synchronous with the first paint. WebGL can upload
+  // the finished atlas later without recompiling the cloud shader.
+  if(!webgl)await paintAtlas(await tiles);
   const plane=new PlaneGeometry(1,.74).translate(0,.13,0);
   plane.computeBoundingSphere();
   const layers=[];
@@ -126,5 +132,11 @@ export async function clouds(scene,compact,webgl,yieldTask,tiles) {
     batch.instanceMatrix.needsUpdate=true;
     data.needsUpdate=true;
   }
-  return {layers,update,material};
+  async function finishClouds(signal){
+    const pixels=await tiles;
+    if(signal.aborted)return;
+    await paintAtlas(pixels);
+    if(!signal.aborted)map.needsUpdate=true;
+  }
+  return {layers,update,material,finishClouds};
 }

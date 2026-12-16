@@ -408,6 +408,7 @@ img {
   border-bottom:1px solid var(--border-subtle);
   transition:transform 200ms cubic-bezier(.22,.7,.3,1);
 }
+.sky-nav[data-hidden]:not([data-hero],[data-open],:has(:focus-visible)) { transform:translateY(-100%) }
 .sky-nav[data-open] { background:var(--bg-primary) }
 .sky-nav .container {
   display:flex;
@@ -686,3 +687,34 @@ body:has(dialog[open]) { overflow:hidden; }
   .footer-bottom { grid-template-columns:1fr auto; padding-block:.25rem max(.6rem,env(safe-area-inset-bottom)) }
   .footer-bottom nav { grid-area:1 / 1 / 2 / -1; justify-self:center; gap:.75rem }
 }
+
+/* Typography preview. Keep the original layout and sizes. */
+@font-face {
+  font-family:"Playfair Display";
+  src:url("/fonts/playfair-display.woff2") format("woff2");
+  font-weight:400 900;
+  font-display:swap;
+}
+@font-face {
+  font-family:"Space Grotesk";
+  src:url("/fonts/space-grotesk.woff2") format("woff2");
+  font-weight:300 700;
+  font-display:swap;
+}
+@font-face {
+  font-family:Inter;
+  src:url("/fonts/inter.woff2") format("woff2");
+  font-weight:100 900;
+  font-display:swap;
+}
+:root {
+  --serif:"Playfair Display", Georgia, serif;
+  --font-sans:Inter, system-ui, sans-serif;
+  --project-font:"Space Grotesk", var(--font-sans);
+}
+button, input, textarea, select { font-family:var(--font-sans) }
+.btn, .sky-actions a, .sky-nav .nav-section-link { font-weight:500 }
+.project-islands .island-copy h2, .section h1, .featured-work strong,
+.island-stack, .study li, .study a, .section .badge { font-family:var(--project-font) }
+.project-islands .island-copy h2 { font-weight:500 }
+.project-note h2 { font-family:var(--serif) }

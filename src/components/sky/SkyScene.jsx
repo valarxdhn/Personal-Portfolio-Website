@@ -3,6 +3,10 @@
 import { prepareClouds } from "./prepareClouds";
 import { useEffect, useRef } from "react";
 
+// Start the scene chunk when this client module loads, before React effects.
+const loadWorld = () => import("./world");
+if (typeof window !== "undefined") loadWorld().catch(() => {});
+
 export default function SkyScene() {
   const mount = useRef(null);
   useEffect(() => {
@@ -11,7 +15,7 @@ export default function SkyScene() {
     const host = mount.current;
     // The fixed sky is always in view. Start the lazy import at hydration.
     const atlas = prepareClouds(signal);
-    import("./world").then(async ({ createWorld }) => {
+    loadWorld().then(async ({ createWorld }) => {
       if (signal.aborted) return;
       try {
         await createWorld(host, signal, false, atlas);
