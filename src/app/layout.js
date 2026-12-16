@@ -46,8 +46,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html:
-          "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}" +
-          "if(location.pathname==='/'&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward'){document.documentElement.dataset.opening='';setTimeout(()=>document.documentElement.removeAttribute('data-opening'),4800)}"
+          "try{if(localStorage.getItem('portfolio-theme')==='night')document.documentElement.dataset.night=''}catch{}"
         }} />
       </head>
       <body style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative" }}>

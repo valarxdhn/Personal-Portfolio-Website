@@ -22,5 +22,4 @@ export const personalData = {
     "Applied Machine Learning",
     "Full-Stack Web Development",
   ],
-  resumeUrl: "/documents/resume.pdf",
 };

@@ -408,13 +408,7 @@ img {
   border-bottom:1px solid var(--border-subtle);
   transition:transform 200ms cubic-bezier(.22,.7,.3,1);
 }
-/* Preserve the header's layout height and all native fragment offsets. */
-.sky-nav[data-away]:not([data-open]) { transform:translateY(-100%) }
 .sky-nav[data-open] { background:var(--bg-primary) }
-.sky-nav[data-away]:has(:focus-visible) {
-  transform:translateY(0);
-  transition:none;
-}
 .sky-nav .container {
   display:flex;
   align-items:center;
@@ -506,7 +500,7 @@ img {
 
 /* Fade the header into the sky only while the introduction is in view. */
 .sky-nav[data-hero]:not([data-open]) { background:none; border-color:transparent }
-.sky-nav[data-hero]:not([data-open],[data-away])::before {
+.sky-nav[data-hero]:not([data-open])::before {
   content:""; position:absolute; inset:0 0 -42px; z-index:-1; pointer-events:none;
   background:linear-gradient(var(--bg-primary),color-mix(in srgb,var(--bg-primary) 84%,transparent) 38%,transparent);
 }
@@ -521,7 +515,7 @@ img {
   .sky-nav[data-hero] .nav-brand img { width:33px; height:33px }
 }
 
-/* Siblings of the moving header stay fixed when the header slides away. */
+/* Keep page progress visible above the sticky header. */
 .reading-progress {
   position:fixed;
   inset:0 0 auto;
@@ -546,6 +540,10 @@ img {
   background:var(--bg-primary);
   color:var(--action);
   box-shadow:0 2px 10px #102f451a;
+}
+/* The sticky logo already returns home. Keep narrow text columns clear. */
+@media (max-width:759px),(max-aspect-ratio:116/100) {
+  .back-to-top:not([hidden]) { display:none }
 }
 .back-to-top:is(:hover,:focus-visible) { background:var(--action); color:var(--text-inverse) }
 body:has(dialog[open]) .back-to-top,
@@ -667,21 +665,3 @@ body:has(dialog[open]) { overflow:hidden; }
 }
 .footer-bottom a:hover { text-decoration:underline; text-underline-offset:.25em }
 .footer-bottom a:focus-visible { outline:2px solid #bbdff5; outline-offset:3px }
-
-/* The document stays usable if JavaScript is off or the intro fails to load. */
-html[data-opening] body::before, .portfolio-opening {
-  position:fixed; inset:0; background:var(--bg-primary); overflow:hidden;
-}
-html[data-opening] body::before { content:""; z-index:9998; pointer-events:none }
-.portfolio-opening { z-index:9999 }
-.portfolio-opening button {
-  position:absolute; right:max(1.25rem,env(safe-area-inset-right));
-  bottom:max(1.25rem,env(safe-area-inset-bottom));
-  min-height:44px; padding:0 1rem; color:var(--text-primary);
-  font:inherit; font-size:.9rem; background:var(--bg-primary);
-  border:1px solid var(--border); border-radius:6px; cursor:pointer;
-}
-.portfolio-opening button:hover { border-color:currentColor }
-@media(prefers-reduced-motion:reduce) {
-  .portfolio-opening, html[data-opening] body::before { display:none }
-}

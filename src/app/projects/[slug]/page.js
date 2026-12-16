@@ -113,9 +113,9 @@ export default function ProjectDetailPage({ params }) {
           <p>{project.implementation}</p>
         </section>}
         <section className="project-note">
-          <h2>My contribution</h2>
-          <p>{project.contribution}</p>
-          {project.limit && <p><strong>Scope</strong> · {project.limit}</p>}
+          <h2>Project scope</h2>
+          {project.contribution && <p>{project.contribution}</p>}
+          <p>{project.limit}</p>
         </section>
 
         {/* Confirmed Technologies */}

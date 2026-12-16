@@ -19,7 +19,7 @@
 
 .flight #education {
   align-items:flex-start;
-  padding-block:28svh 13svh;
+  padding-block:23svh 9svh;
   scroll-margin-top:0;
 }
 #education .folio { width:min(50vw,740px) }
@@ -29,7 +29,7 @@
   gap:6%;
   align-items:start;
 }
-.education-index { position:sticky; top:28svh }
+.education-index { position:sticky; top:23svh }
 .education-index h2 { font:400 clamp(2.4rem,3.6vw,4.2rem)/1.05 var(--serif); letter-spacing:-.05em }
 .education-stage > span {
   display:block; margin:.27em 0 .32em -.035em;
@@ -38,7 +38,7 @@
 .education-stage .chapter-index { max-width:12rem; gap:.9rem }
 .education-stops { list-style:none }
 .education-stops li {
-  position:relative; min-height:41svh; padding:0 0 4rem clamp(1.25rem,2.1vw,2rem);
+  position:relative; min-height:34svh; padding:0 0 3rem clamp(1.25rem,2.1vw,2rem);
   border-left:1px solid var(--border); padding-top:.1rem;
 }
 .education-stops li:last-child { min-height:0; border-left-color:transparent; padding-bottom:1.4rem }
@@ -72,14 +72,11 @@
     background:linear-gradient(var(--mist,#eff8fb) 90%,transparent);
     transition:top 200ms cubic-bezier(.22,.7,.3,1);
   }
-  body:has(.sky-nav[data-away]:not([data-open])) .education-index {
-    top:0;
-  }
   .education-index h2 { font-size:clamp(2.4rem,10vw,3.5rem) }
   .education-stage { min-width:32%; text-align:right }
   .education-stage > span { font-size:2rem; margin:0 0 .28em }
   .education-stage .chapter-index { font-size:.68rem; gap:.5rem }
-  .education-stops li { min-height:32svh; padding-bottom:3rem; margin-left:.45rem }
+  .education-stops li { min-height:27svh; padding-bottom:2.25rem; margin-left:.45rem }
   .education-stops h3 { font-size:clamp(1.55rem,6.6vw,2.15rem) }
   #education .credentials { margin-top:1rem }
 }

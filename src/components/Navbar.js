@@ -9,10 +9,10 @@ import { personalData } from "@/data/personal";
 
 const navSections = [
   { id: "about", name: "About", href: "#about" },
-  { id: "education", name: "Education", href: "#education" },
   { id: "projects", name: "Projects", href: "#projects" },
   { id: "skills", name: "Skills", href: "#skills" },
   { id: "research", name: "Research", href: "#research" },
+  { id: "education", name: "Education", href: "#education" },
   { id: "contact", name: "Contact", href: "#contact" },
 ];
 
@@ -66,7 +66,6 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const menuButton = useRef(null);
-  const header = useRef(null);
   const progress = useRef(null);
   const backToTop = useRef(null);
 
@@ -74,32 +73,6 @@ export default function Navbar() {
     const sections = navSections.map(item => document.getElementById(item.id)).filter(Boolean);
     let lastSection, offsets, bottom, projectsTop, footerTop;
     const footer = document.querySelector("body > footer");
-    const bar = header.current;
-    let pivot = window.scrollY;
-    bar.removeAttribute("data-away");
-
-    function trackDirection() {
-      // Clamp elastic overscroll and ignore small reversals on touchpads.
-      const y = Math.max(0, Math.min(window.scrollY, bottom + 2));
-      const away = bar.hasAttribute("data-away");
-      if (mobileMenuOpen || y <= 64) {
-        pivot = y;
-        if (away) bar.removeAttribute("data-away");
-      } else if (away) {
-        pivot = Math.max(pivot, y);
-        if (pivot - y >= 90) {
-          bar.removeAttribute("data-away");
-          pivot = y;
-        }
-      } else {
-        pivot = Math.min(pivot, y);
-        if (y - pivot >= 32) {
-          bar.setAttribute("data-away", "");
-          pivot = y;
-        }
-      }
-      updateSection();
-    }
     function updateSection() {
       if (pathname !== "/") return;
       const y = window.scrollY;
@@ -132,11 +105,11 @@ export default function Navbar() {
     sections.forEach(section => sizes.observe(section));
     sizes.observe(document.body);
     measure();
-    window.addEventListener("scroll", trackDirection, { passive: true });
+    window.addEventListener("scroll", updateSection, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
       sizes.disconnect();
-      window.removeEventListener("scroll", trackDirection);
+      window.removeEventListener("scroll", updateSection);
       window.removeEventListener("resize", measure);
     };
   }, [pathname, mobileMenuOpen]);
@@ -191,7 +164,7 @@ export default function Navbar() {
 
   return (
     <>
-    <header ref={header} className="sky-nav" data-open={mobileMenuOpen || undefined}
+    <header className="sky-nav" data-open={mobileMenuOpen || undefined}
       data-hero={pathname === "/" && activeSection === "home" ? "" : undefined}>
       <div className="container">
         <a className="nav-brand" href={pathname === "/" ? "#home" : "/#home"}

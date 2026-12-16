@@ -2,6 +2,7 @@ export const projectsData = [
   {
     "id": "ecogene-watch",
     "slug": "ecogene-watch",
+    "highlight": "Map water quality in Karnataka.",
     "preview": "EcoGene Watch homepage with Karnataka water information and local search",
     "title": "EcoGene Watch",
     "shortTitle": "EcoGene Watch",
@@ -18,7 +19,6 @@ export const projectsData = [
     ],
     "githubUrl": "https://github.com/valarxdhn/Eco-gen",
     "demoUrl": "https://ecogene-watch.vercel.app/",
-    "contribution": "Code implementation",
     "flow": [
       "Station records",
       "Supabase",
@@ -29,6 +29,7 @@ export const projectsData = [
   {
     "id": "skillgraph",
     "slug": "skillgraph",
+    "highlight": "Step through algorithms in JavaScript.",
     "preview": "SkillGraph concept atlas and its interactive computer science learning interface",
     "title": "SkillGraph",
     "shortTitle": "SkillGraph",
@@ -44,7 +45,6 @@ export const projectsData = [
     ],
     "githubUrl": "https://github.com/valarxdhn/Skill-graph",
     "demoUrl": "https://skillgraph-gilt.vercel.app/",
-    "contribution": "Code implementation",
     "flow": [
       "Student question",
       "Documentation retrieval",
@@ -55,8 +55,9 @@ export const projectsData = [
   {
     "id": "sustainable-bharat",
     "slug": "sustainable-bharat",
+    "highlight": "Compare sample sustainability scores.",
     "title": "Sustainable Bharat Supplier Intelligence",
-    "shortTitle": "Sustainable Bharat Supplier Intelligence",
+    "shortTitle": "Sustainable Bharat",
     "status": "Supplier intelligence prototype",
     "description": "This prototype compares synthetic supplier profiles using sustainability indicators.",
     "implementation": "The prototype uses synthetic profiles and evaluation records. FastAPI exposes database-backed results, and the schema keeps provenance alongside calculations.",
@@ -68,7 +69,6 @@ export const projectsData = [
     ],
     "githubUrl": "https://github.com/valarxdhn/prediction",
     "demoUrl": null,
-    "contribution": "Code implementation",
     "flow": [
       "Supplier records",
       "PostgreSQL",
@@ -115,8 +115,7 @@ export const projectsData = [
       "Algorithms"
     ],
     "githubUrl": null,
-    "demoUrl": null,
-    "contribution": "Code implementation"
+    "demoUrl": null
   },
   {
     "id": "campusloop",
@@ -133,7 +132,6 @@ export const projectsData = [
       "localStorage"
     ],
     "githubUrl": "https://github.com/valarxdhn/CampusLoop-",
-    "demoUrl": null,
-    "contribution": "Code implementation"
+    "demoUrl": null
   }
 ];

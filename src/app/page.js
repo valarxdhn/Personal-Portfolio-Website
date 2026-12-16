@@ -4,7 +4,7 @@ import "./islands.css";
 import Image from "next/image";
 import { ArrowRight, MapPin, Mail, Github, Linkedin } from "lucide-react";
 
-import Opening from "@/components/opening/Opening";
+import { projectsData } from "@/data/projects";
 import SkyScene from "@/components/sky/SkyScene";
 import SectionHeading from "@/components/SectionHeading";
 import SkillCard from "@/components/SkillCard";
@@ -31,7 +31,6 @@ export default function SinglePagePortfolio() {
 
   return (
     <div className="flight">
-      <Opening />
       <SkyScene />
       <section id="home" tabIndex={-1} data-stop="home" aria-labelledby="hero-title" className="sky-home">
         <div className="sky-copy">
@@ -44,7 +43,7 @@ export default function SinglePagePortfolio() {
           <p className="hero-location"><MapPin size={15} aria-hidden="true" />{personalData.location}</p>
           <div className="sky-actions">
             <a href="#projects">View projects <ArrowRight aria-hidden="true" size={17} /></a>
-            <a href="#resume-request"><Mail aria-hidden="true" size={16} />Request a Resume</a>
+            <a href="#resume-request"><Mail aria-hidden="true" size={16} />Request a résumé</a>
           </div>
           <div className="hero-social">
             {socialLinks.map(({ name, url, isAvailable }) => {
@@ -66,23 +65,29 @@ export default function SinglePagePortfolio() {
           <div>
             <SectionHeading title="About" />
             <p>I’m a second-year Computer Science and Engineering student at {personalData.college}.</p>
-            <p>I enjoy asking questions, exploring different perspectives and learning from the people around me.</p>
+            <p>I build web applications with React and Next.js. My recent projects explore how students can step through algorithms and how residents can check water quality near them.</p>
           </div>
-        </div>
-      </section>
-
-      <section id="education" data-stop="education" className="chapter">
-        <div className="folio">
-          <EducationTimeline />
-          <CertificatesSection />
         </div>
       </section>
 
       <section id="projects" data-stop="projects" aria-labelledby="project-hub" className="island-landing">
         <div className="island-copy">
           <h2 id="project-hub">Projects</h2>
+          <ul className="featured-work">
+            {projectsData.filter(project => project.highlight).map(project => (
+              <li key={project.slug}>
+                <a href={`/projects/${project.slug}`}>
+                  <span>
+                    <strong>{project.shortTitle}</strong>
+                    <span>{project.highlight}</span>
+                  </span>
+                  <ArrowRight size={19} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
           <a className="island-entry" href="/projects">
-            Explore project islands <ArrowRight size={18} aria-hidden="true" />
+            Explore all projects <ArrowRight size={18} aria-hidden="true" />
           </a>
         </div>
       </section>
@@ -100,6 +105,13 @@ export default function SinglePagePortfolio() {
         <div className="folio">
           <SectionHeading title="Research" />
           <ResearchCard paper={publishedPaper} conference={conferencePresentation} />
+        </div>
+      </section>
+
+      <section id="education" data-stop="education" className="chapter">
+        <div className="folio">
+          <EducationTimeline />
+          <CertificatesSection />
         </div>
       </section>
 
