@@ -6,14 +6,14 @@ import Footer from "@/components/layout/Footer";
 
 export const metadata = {
   metadataBase: new URL("https://personal-portfolio-website-self-ten.vercel.app"),
-  title: "Dhanush | Computer Science Engineering Student | Aspiring Software Developer",
+  title: "Dhanush | Computer Science Student | Web Projects & Research",
   description:
-    "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
+    "Explore Dhanush’s software projects, including SkillGraph and EcoGene Watch, research on student dropout risk, and Java certifications from Infosys Springboard.",
   keywords: [
     "Dhanush",
     "Computer Science Engineering",
     "Sahyadri College",
-    "Aspiring Software Developer",
+    "Java", "Web Development",
     "EcoGene Watch", "SkillGraph", "Mithya AI", "Sustainable Bharat",
     "CampusLoop",
     "IJIRT Research",
@@ -22,13 +22,14 @@ export const metadata = {
   authors: [{ name: "Dhanush" }],
   creator: "Dhanush",
   openGraph: {
-    title: "Dhanush | Computer Science Engineering Student | Aspiring Software Developer",
+    title: "Dhanush | Computer Science Student | Web Projects & Research",
     description:
-      "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
+      "Explore Dhanush’s software projects, including SkillGraph and EcoGene Watch, research on student dropout risk, and Java certifications from Infosys Springboard.",
     url: "https://personal-portfolio-website-self-ten.vercel.app",
     siteName: "Dhanush Portfolio",
     locale: "en_US",
     type: "website",
+    images: [{ url: "/images/portfolio-share.jpg", width: 1200, height: 630, alt: "Dhanush’s software portfolio" }],
   },
   robots: {
     index: true,

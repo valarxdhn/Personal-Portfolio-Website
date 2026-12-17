@@ -13,26 +13,14 @@ export default function EducationTimeline() {
   useEffect(() => {
     const element = timeline.current;
     const items = Array.from(element.querySelectorAll("li"));
-    let frame, last, holdUntil = 0;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    function update(now = performance.now()) {
+    const heading = element.querySelector(".education-index");
+    let frame, last;
+    function update() {
       frame = 0;
-      const positions = items.map(item => item.getBoundingClientRect().top);
-      const header = parseFloat(getComputedStyle(element).getPropertyValue("--nav-height"));
-      const line = header + (window.innerHeight - header) * .35;
-      const next = positions.findIndex(top => top > line);
-      let index = next === -1 ? items.length - 1 : Math.max(0, next - 1);
-      // A long wheel step can cross both boundaries in one frame. Give
-      // the intermediate label a paint in either direction while in view.
-      const inView = positions[0] < window.innerHeight && items.at(-1).getBoundingClientRect().bottom > 0;
-      if (inView && last !== undefined && index !== last && !reduced.matches) {
-        if (now < holdUntil) return schedule();
-        if (Math.abs(index - last) > 1) {
-          index = last + Math.sign(index - last);
-          holdUntil = now + 120;
-          schedule();
-        }
-      }
+      const header = heading.getBoundingClientRect();
+      const line = Math.max(window.innerHeight * .35, header.top + 24);
+      const next = items.findIndex(item => item.getBoundingClientRect().top > line);
+      const index = next === -1 ? items.length - 1 : Math.max(0, next - 1);
       if (index !== last) {
         last = index;
         setActive(index);
@@ -42,11 +30,16 @@ export default function EducationTimeline() {
       if (!frame) frame = requestAnimationFrame(update);
     }
 
-    const observer = new ResizeObserver(schedule);
+    function measure() {
+      element.style.setProperty("--education-header", heading.offsetHeight + "px");
+      schedule();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(heading);
     observer.observe(element);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    update();
+    measure();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -70,10 +63,12 @@ export default function EducationTimeline() {
       <ol className="education-stops">
         {educationData.map((item, index) => (
           <li key={item.id} data-active={active === index ? "" : undefined}>
-            <span className="education-period">{item.current ? item.period.replace("-", "–") : item.status}</span>
-            <h3>{item.institution}</h3>
-            <p>{item.current ? personalData.degree : item.degree}</p>
-            <p className="education-score">{item.cgpaLabel || item.scoreLabel} · {item.cgpa || item.score}</p>
+            <div className="education-record">
+              <span className="education-period">{item.current ? item.period.replace("-", "–") : item.status}</span>
+              <h3>{item.institution}</h3>
+              <p>{item.current ? personalData.degree : item.degree}</p>
+              <p className="education-score">{item.cgpaLabel || item.scoreLabel} · {item.cgpa || item.score}</p>
+            </div>
           </li>
         ))}
       </ol>

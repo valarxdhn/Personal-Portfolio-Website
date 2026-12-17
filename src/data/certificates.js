@@ -19,6 +19,22 @@
 /** @type {Certificate[]} */
 export const certificatesData = [
   {
+    id: "infosys-java-foundation",
+    title: "Java Foundation Certification",
+    issuer: "Infosys Springboard",
+    category: "Technical Certifications",
+    issueDate: "December 16, 2026",
+    completionDate: "December 16, 2026",
+    credentialId: null,
+    verificationUrl: "https://verify.onwingspan.com",
+    description: "Certificate of achievement for completing Java Foundation Certification.",
+    skills: ["Java"],
+    fileUrl: "/certificates/technical/infosys-java-foundation.pdf",
+    previewUrl: "/certificates/previews/infosys-java-foundation.png",
+    type: "Certification",
+    featured: true,
+  },
+  {
     id: "infosys-java-fundamentals",
     title: "Java Programming Fundamentals",
     issuer: "Infosys Springboard",

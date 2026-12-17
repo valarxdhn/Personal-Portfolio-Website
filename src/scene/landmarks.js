@@ -252,6 +252,21 @@ export function landscape(name,{random,triangle,limb,ground,stone,meadow,compact
     pine(-1.58,-.4,2.12);
     trail(-.26,.7,-.58,1.54,6,.26);
     lantern(.48,1.05,.38);
+  }else if(name==="achievements"){
+    // A brass cup on a stepped stone plinth.
+    const gold=0xe4ac48;
+    box(0,.17,0,1.55,.46,1.3,slate);
+    box(0,.49,0,1.32,.2,1.1,limestone);
+    box(0,.23,.66,.64,.18,.03,brass);
+    turn(0,0,[[.59,.48],[.69,.48],[.78,.2],[1.14,.12],[1.32,.36],[1.64,.65],[2.32,.78],[2.38,.81],[2.43,.8],[2.43,.7],[2.2,.67],[1.62,0]],gold,.15);
+    for(const side of [-1,1]){
+      const handle=t=>v(side*(.48+.11*Math.cos(t)+.68*Math.sin(t)),1.83+.4*Math.cos(t),0);
+      for(let j=0;j<16;j++)limb(handle(j*Math.PI/16),handle((j+1)*Math.PI/16),.065,.065,brass);
+    }
+    pine(-1.55,-.67,1.72);
+    pine(1.53,-.45,1.35);
+    trail(0,.75,-.44,1.54,5);
+    lantern(.86,.95,.4);
   }else if(name==="contact"){
     const x=-.35;
     turn(x,0,[[-.14,.74],[.52,.67],[.52,0]],0x837a6e);

@@ -13,14 +13,14 @@ export default function CertificateCard({ certificate }) {
 
   return (
     <article className="credential">
-      <h3>{title}</h3>
+      <h4>{title}</h4>
       <p>{issuer} · {issueDate}</p>
       {credentialId && <p>Credential ID · {credentialId}</p>}
       <div className="record-links">
         <button type="button" ref={trigger} aria-haspopup="dialog"
           aria-label={`Preview certificate for ${title}`}
           onClick={() => { setOpened(true); dialog.current.showModal(); }}>Preview</button>
-        <a href={fileUrl} aria-label={`Download ${title} PDF`} download>PDF</a>
+        <a href={fileUrl} aria-label={`Download PDF for ${title}`} download>Download PDF</a>
         {verificationUrl && <a href={verificationUrl} aria-label={`Verification portal for ${title}`}>Verification portal</a>}
       </div>
       <dialog ref={dialog} aria-label={`Enlarged certificate: ${title}`}
@@ -45,6 +45,7 @@ export default function CertificateCard({ certificate }) {
               alt={`${title} from ${issuer}`}
               onLoad={() => setPreview("ready")} onError={() => setPreview("error")} />}
           </div>
+          {issuer === "Infosys Springboard" && <p>Scan the QR code on the certificate at the verification portal.</p>}
           <a href={fileUrl}>Open certificate (PDF)</a>
         </div>
       </dialog>

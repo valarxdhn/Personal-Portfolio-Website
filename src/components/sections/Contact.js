@@ -1,5 +1,4 @@
 import SectionHeading from "@/components/ui/SectionHeading";
-import CopyEmail from "@/components/ui/CopyEmail";
 import ContactForm from "./ContactForm";
 import { personalData } from "@/data/personal";
 
@@ -11,7 +10,7 @@ export default function Contact() {
           <SectionHeading title="Contact" />
           <div className="contact-meta">
             <p>{personalData.location}</p>
-            <CopyEmail email={personalData.email} />
+            <a href={`mailto:${personalData.email}`}>{personalData.email}</a>
           </div>
         </div>
         <ContactForm />

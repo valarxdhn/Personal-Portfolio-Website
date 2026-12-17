@@ -145,7 +145,9 @@ export default function ContactForm() {
         borderRadius: "var(--radius-lg)",
       }}
     >
-      {/* Honeypot field (hidden from real users) */}
+      {mode === "draft" && (
+        <p className="contact-note">Review and send your message in your email app.</p>
+      )}
       <input
         type="text"
         name="botcheck"
@@ -367,8 +369,7 @@ export default function ContactForm() {
       <div role="status" className="contact-result">
         {status === "draft" && (
           <span>
-            Review and send the draft in your email app. If it didn’t open, copy your message
-            above and email it to <a href={draftUrl()}>{contactEmail}</a>.
+            If your email app didn’t open, copy your message and use the address above.
           </span>
         )}
         {(status === "saved" || status === "success") && (

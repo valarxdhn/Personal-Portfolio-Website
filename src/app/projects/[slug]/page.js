@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Github,
   ExternalLink,
   Code2,
@@ -34,6 +35,8 @@ export default function ProjectDetailPage({ params }) {
   if (!project) {
     notFound();
   }
+
+  const next = projectsData[(projectsData.indexOf(project) + 1) % projectsData.length];
 
   return (
     <div className="section">
@@ -74,7 +77,7 @@ export default function ProjectDetailPage({ params }) {
 
         </div>
 
-        {/* Real Links Bar (if available) */}
+        <p className="case-lead">{project.description}</p>
         {(project.githubUrl || project.demoUrl) && (
           <div
             style={{
@@ -106,7 +109,6 @@ export default function ProjectDetailPage({ params }) {
         )}
 
         {project.preview && <Image className="case-preview" src={`/images/${project.slug}.jpg`} alt={project.preview} width={1200} height={750} sizes="(max-width: 860px) 94vw, 820px" />}
-        <p className="case-lead">{project.description}</p>
         {project.flow && <section className="project-note">
           <h2>How it works</h2>
           <ol className="flow">{project.flow.map(step => <li key={step}>{step}</li>)}</ol>
@@ -118,7 +120,7 @@ export default function ProjectDetailPage({ params }) {
           <p>{project.limit}</p>
         </section>
 
-        {/* Confirmed Technologies */}
+        {/* Technologies */}
         <section
           style={{
             padding: "var(--space-5)",
@@ -142,7 +144,10 @@ export default function ProjectDetailPage({ params }) {
             ))}
           </div>
         </section>
-
+        <nav className="case-links" aria-label="Continue exploring">
+          <Link href="/#projects"><ArrowLeft size={16} aria-hidden="true" /> Featured work</Link>
+          <Link href={`/projects/${next.slug}`}>Next · {next.shortTitle} <ArrowRight size={16} aria-hidden="true" /></Link>
+        </nav>
       </div>
     </div>
   );

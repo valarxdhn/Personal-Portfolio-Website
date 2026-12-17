@@ -14,10 +14,11 @@ const closedDrawerAttributes = { inert: "" };
 
 const navSections = [
   { id: "about", name: "About", href: "#about" },
-  { id: "projects", name: "Projects", href: "#projects" },
-  { id: "skills", name: "Skills", href: "#skills" },
-  { id: "research", name: "Research", href: "#research" },
   { id: "education", name: "Education", href: "#education" },
+  { id: "skills", name: "Skills", href: "#skills" },
+  { id: "projects", name: "Projects", href: "#projects" },
+  { id: "research", name: "Research", href: "#research" },
+  { id: "achievements", name: "Certifications", href: "#achievements" },
   { id: "contact", name: "Contact", href: "#contact" },
 ];
 
@@ -77,7 +78,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const sections = navSections.map(item => document.getElementById(item.id)).filter(Boolean);
-    let lastSection, offsets, bottom, projectsTop, footerTop;
+    let lastSection, offsets, bottom, educationTop, footerTop;
     const footer = document.querySelector("body > footer");
     const bar = header.current;
     let pivot = Math.max(0, window.scrollY);
@@ -100,7 +101,7 @@ export default function Navbar() {
       const fraction = Math.max(0, Math.min(1, y / Math.max(1, bottom + 2)));
       progress.current.style.transform = `scaleX(${fraction})`;
       // Hand off to the existing footer control once it enters view.
-      const showTop = !mobileMenuOpen && y >= projectsTop && y < footerTop;
+      const showTop = !mobileMenuOpen && y >= educationTop && y < footerTop;
       if (backToTop.current.hidden === showTop) backToTop.current.hidden = !showTop;
       let current;
       for (let i = 0; i < offsets.length; i++) {
@@ -117,8 +118,8 @@ export default function Navbar() {
     function measure() {
       offsets = sections.map(section => section.getBoundingClientRect().top + window.scrollY);
       bottom = document.documentElement.scrollHeight - window.innerHeight - 2;
-      const projects = sections.findIndex(section => section.id === "projects");
-      projectsTop = projects < 0 ? Infinity : offsets[projects] - 66;
+      const education = sections.findIndex(section => section.id === "education");
+      educationTop = education < 0 ? Infinity : offsets[education] - 66;
       footerTop = footer ? footer.getBoundingClientRect().top + window.scrollY - window.innerHeight : Infinity;
       updateSection();
     }

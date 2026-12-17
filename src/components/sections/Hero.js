@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, Github, Linkedin, Mail, MapPin } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Mail, Award, MapPin } from "lucide-react";
 import { personalData } from "@/data/personal";
 import { socialLinks } from "@/data/social";
 
@@ -14,7 +14,7 @@ export default function Hero() {
           <h1 id="hero-title">{personalData.name}</h1>
         </div>
         <p className="sky-role">{personalData.role}</p>
-        <p className="hero-college">{personalData.college}</p>
+        <p className="hero-college">I build web tools for exploring algorithms and mapping water quality in Karnataka.</p>
         <p className="hero-location"><MapPin size={15} aria-hidden="true" />{personalData.location}</p>
         <div className="sky-actions">
           <a href="#projects">View projects <ArrowRight aria-hidden="true" size={17} /></a>
@@ -29,6 +29,9 @@ export default function Hero() {
               </a>
             ) : null;
           })}
+          <a className="hero-certificates" href="#achievements">
+            <Award size={18} aria-hidden="true" /> Certifications
+          </a>
         </div>
       </div>
     </section>

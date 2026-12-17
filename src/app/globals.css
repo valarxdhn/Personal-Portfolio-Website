@@ -576,11 +576,17 @@ section[id], [data-stop], #achievements, #content { scroll-margin-top:var(--nav-
 .skill-columns { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .paper h3 { max-width:48ch; font-size:clamp(1.45rem,2.7vw,2.2rem); line-height:1.25; }
 .paper h4 { margin-top:1.75rem; padding-top:1.5rem; border-top:1px solid var(--border); }
-.credentials { border-block:1px solid var(--border); }
-.credentials summary { cursor:pointer; padding:1rem 0; color:var(--accent); }
+.credentials > h3 { margin:2rem 0 .9rem; color:var(--accent); font-size:.85rem; letter-spacing:.08em; text-transform:uppercase }
+@media(min-width:760px) and (min-aspect-ratio:116/100) {
+  .flight .credentials { width:min(50vw,740px) }
+}
+.flight :is(#research,#achievements) .section-title { font-size:clamp(2rem, min(4.5vw, 4rem), 4rem) }
+@media(max-width:759px) {
+  .flight :is(#research,#achievements) .section-title { font-size:clamp(1.9rem,8vw,3.5rem) }
+}
 .credential-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1.5rem; }
 .credential { padding-block:1rem; border-top:1px solid var(--border); }
-.credential h3 { font-size:1.1rem; }
+.credential h4 { font-size:1.1rem; }
 .credential p { font-size:.94rem; margin-block:.25rem; }
 .record-links, .dialog-heading { display:flex; flex-wrap:wrap; gap:0 1.25rem; align-items:center; }
 .record-links button { background:none; font:inherit; border:0; padding:0; cursor:pointer; }
@@ -719,3 +725,7 @@ button, input, textarea, select { font-family:var(--font-sans) }
 .island-stack, .study li, .study a, .section .badge { font-family:var(--project-font) }
 .project-islands .island-copy h2 { font-weight:500 }
 .project-note h2 { font-family:var(--serif) }
+
+.case-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1.5rem; border-top:1px solid var(--border); padding-top:1rem }
+.case-links a { display:inline-flex; gap:.5rem; align-items:center; min-height:44px; color:var(--accent); font-weight:550 }
+.case-links a:hover { text-decoration:underline }

@@ -9,8 +9,8 @@ Dhanush’s portfolio presents his software projects, education, skills, researc
 - The homepage and `/projects` share a persistent Three.js canvas. The current island renders first, and a Web Worker prepares nearby islands.
 - A day/night toggle saves the visitor’s preference in local storage. The scene supports reduced motion and a Canvas 2D fallback.
 - Each published project has a statically generated case study at `/projects/[slug]`. Projects marked `draft` are excluded.
-- The education timeline includes certificate previews and PDF downloads. The research section links to the paper and presentation certificate.
-- The résumé request link pre-fills the contact form.
+- Education follows About Me. A separate Certifications & Achievements section after Research includes certificate previews and PDF downloads. The research section links to the paper and presentation certificate.
+- The hero opens the credentials list and lets visitors request a résumé through the contact form.
 
 ## Tech stack
 
@@ -31,7 +31,7 @@ src/
   scene/                Camera, procedural geometry, workers and renderers
   shaders/              Audio wordmark source
 public/
-  certificates/         PDFs and WebP previews
+  certificates/         PDFs and WebP/PNG previews
   fonts/                Local fonts and licenses
   images/               Portrait, icons, project screenshots and sky artwork
 docs/archive/           Earlier audits and implementation reports

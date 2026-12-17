@@ -6,7 +6,7 @@ export default function Research() {
   return (
     <section id="research" data-stop="research" className="chapter">
       <div className="folio">
-        <SectionHeading title="Research" />
+        <SectionHeading title="Research & Publications" />
         <ResearchCard paper={publishedPaper} conference={conferencePresentation} />
       </div>
     </section>

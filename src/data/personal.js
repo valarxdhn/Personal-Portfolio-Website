@@ -1,7 +1,7 @@
 export const personalData = {
   name: "Dhanush",
   email: "dhanushmk95@gmail.com",
-  headline: "Computer Science Engineering Student | Aspiring Software Developer",
+  headline: "Computer Science Student | Web Projects & Research",
   role: "Computer Science Engineering Student",
   location: "Mangalore, Karnataka",
   college: "Sahyadri College of Engineering and Management",
@@ -12,7 +12,7 @@ export const personalData = {
   profileImageAlt: "Dhanush - Computer Science Engineering Student",
   logoImage: "/images/portrait.svg",
   fullLogoImage: "/images/portrait.svg",
-  introduction: "Second-year B.E. Computer Science and Engineering student at Sahyadri College of Engineering and Management (2025–2029). Exploring software development, problem solving and AI through academic, independent and personal projects.",
+  introduction: "Explore Dhanush’s software projects, including SkillGraph and EcoGene Watch, research on student dropout risk, and Java certifications from Infosys Springboard.",
   shortBio: "Second-year CSE student exploring software development, problem solving and AI.",
   interests: [
     "Backend Software Development",
